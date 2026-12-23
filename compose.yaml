@@ -1,0 +1,34 @@
+name: black-sail
+services:
+  game:
+    build: .
+    init: true
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - rooms:/srv/game/data
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      GAME_HOST: ${GAME_HOST:?Set GAME_HOST in .env to your own public domain}
+    depends_on:
+      game:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - caddyconfig:/config
+    logging: *logging
+volumes:
+  rooms:
+  tls:
+  caddyconfig:

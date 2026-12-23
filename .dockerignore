@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!server.mjs
+!public/
+!public/**
+!src/
+!src/**
+!drizzle/
+!drizzle/**
