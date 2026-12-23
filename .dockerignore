@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !server.mjs
+!container.mjs
 !public/
 !public/**
 !src/

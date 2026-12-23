@@ -30,3 +30,6 @@
   备份失败也先启动 game，再检查原因。恢复时先在**新测试实例**停止服务，并将整份备份放入其数据卷，保证目录归容器内 `node` 可写；核对已有房间可恢复后再切正式流量。
 - 在干净部署副本上执行 `git pull --ff-only`、`docker compose up -d --build` 更新；不要批量覆盖旧库。如果新版更改数据库结构，先按该版本迁移说明操作；必要时回退代码及对应备份。SQLite 使用单实例本地持久盘；不要在不同机器运行各自数据库并轮流接收同一域名请求。
 - 请设置监控、磁盘及带宽告警；普通健康请求成功不证明所有地区都可达。长期无人操作的牌桌按游戏规则在七天后过期；这不是数据库丢失。
+
+## 备选：Railway 单服务
+从本仓库创建**一个 Dockerfile 服务**，不运行 Compose 或 Caddy。HTTP 域名与 TLS 交给平台。应用监听 `0.0.0.0` 和平台注入的 `PORT`；健康路径填 `/api/health`。将一个**新、专用**的持久卷挂到 `/srv/game/data`，数据库默认为 `/srv/game/data/rooms.sqlite`（变量名 `SKULL_DB`，不是 DATA_DIR）。在 Railway 挂卷时按[官方卷权限说明](https://docs.railway.com/volumes)设置服务变量 `RAILWAY_RUN_UID=0`：容器入口仅调整这一个挂载目录的属主，随后丢弃 root 身份，用 node 用户启动游戏。不要另外覆盖启动命令，也不要设置多个副本。详见[官方健康检查](https://docs.railway.com/deployments/healthchecks)。试用受账号、配额、到期与地区线路限制，不保证免费长期在线。上线后请实际重启服务并从原浏览器确认同一牌桌及席位仍在。
