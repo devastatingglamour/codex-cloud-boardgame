@@ -10,3 +10,4 @@
 - 两款游戏的路由、房间数据和席位状态分开。平台提供统一返回导航和可扩展的模块注册表。 / Isolated game routes, persistence and seats, plus shared navigation and a single registry.
 - 将版本说明、可运行源码和双语索引集中到本仓库；保留来源提交的规则逻辑，未承诺扩展包或完整商业版牌库。 / One platform release, runnable source and bilingual file inventory; no expansions or claims of complete official reproduction.
 - 大厅新增帆船与古城原创插画；实战桌面有海图、罗盘与航迹，或石刻马赛克与时代进度。 / Original maritime and city illustrations carry into the playable tables, with a nautical chart and engraved mosaic progress displays.
+- 两款牌桌在支持的触屏设备上提供默认关闭的可选短震动反馈；设备不支持时不影响游玩。 / Opt-in haptic feedback on supported touch devices, off by default, with no effect on unsupported devices.

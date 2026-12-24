@@ -1,6 +1,22 @@
 import {ic} from './icons.js';
 import {sections,sources,versionNote} from './rules.js';
 const $=q=>document.querySelector(q), main=$('#main'), dlg=$('#sheet'),box=$('#sheet-content');
+// Quiet by default. This common preference is independent of room/seat credentials.
+const haptic=(()=>{
+ if(typeof navigator==='undefined'||typeof navigator.vibrate!=='function'||!(navigator.maxTouchPoints>0||'ontouchstart'in window))return ()=>{};
+ const key='kingdom.vibrate.v1',nav=document.querySelector('.kingdom-trail');
+ if(!nav||typeof document.createElement!=='function')return ()=>{};
+ let enabled=false;
+ try{enabled=localStorage.getItem(key)==='1'}catch{}
+ const button=document.createElement('button');button.type='button';button.className='kingdom-haptic';
+ button.setAttribute('aria-label','震动反馈');button.title='确认有效行动和进入新轮次时轻震；设备或浏览器不允许时不会震动。';
+ const sync=()=>{button.setAttribute('aria-pressed',String(enabled));button.textContent='震动：'+(enabled?'开':'关')};
+ sync();nav.append(button);
+ button.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(key,enabled?'1':'0')}catch{}sync()});
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){enabled=e.newValue==='1';sync()}});
+ return settlement=>{if(!enabled||document.hidden||navigator.userActivation?.hasBeenActive===false)return;try{navigator.vibrate(settlement?[20,35,20]:18)}catch{}};
+})();
+function hapticChange(previous,next,source){if(source!=='local'||!previous||!next||previous.code!==next.code||next.version<=previous.version)return;const settled=next.age>previous.age||next.status==='finished'&&previous.status!==next.status;haptic(settled)}
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const modes={duel:{title:'双人对决',en:'THE DUEL',tag:'双人 · 轮流取牌',desc:'在两座城邦之间，预判对手的下一步。拆开共享牌阵，争夺军事、科学与文明胜利。',icon:'duel',noun:'对决牌阵',players:'2 人',sub:'逐层揭牌，先机在手'},classic:{title:'多人传牌',en:'THE ASSEMBLY',tag:'3–7 人 · 同时选牌',desc:'和左右邻国交易，在手牌流转中建起城市。三个时代之后，看看谁留下的文明最璀璨。',icon:'users',noun:'我的手牌',players:'3–7 人',sub:'邻国为伴，传牌筑城'}};
 const fm={brown:['原料','wood'],gray:['制品','goods'],blue:['市政','temple'],green:['科研','leaf'],red:['军事','shield'],yellow:['商业','trade'],purple:['行会','guild']};
@@ -43,7 +59,7 @@ async function join(c,n){if(busy)return;c=c.trim().toUpperCase();if(sessions[c]?
 function schedule(){clearTimeout(timer);if(route!=='room'||!view||view.status==='finished'||(view.kind!=='friends'&&!netFails))return;timer=setTimeout(poll,document.hidden?9000:Math.min(12000,1600*(1+netFails)))}
 async function poll(){if(!view||busy){schedule();return}const turn=epoch;try{const {view:v}=await callApi('./api/rooms/'+encodeURIComponent(view.code),{auth:token});if(turn!==epoch)return;if(!view||v.version<view.version){netFails=0;return}if(v.version>view.version||netFails){const changed=v.version>view.version;view=v;netFails=0;if(changed&&v.status==='finished')close();renderRoom()}}catch(e){if(turn!==epoch)return;netFails++;if(netFails===1)renderRoom()}finally{if(turn===epoch)schedule()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view?.kind==='friends'){clearTimeout(timer);poll()}else schedule()});
-async function submitAction(id,atVersion){if(busy||!view)return;const code=view.code,seat=token,v=atVersion??view.version;if(!pendingRequest||pendingRequest.id!==id||pendingRequest.v!==v)pendingRequest={id,v,key:globalThis.crypto?.randomUUID?.()||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2))};clearTimeout(timer);lock(true);try{const {view:nv}=await callApi('./api/rooms/'+code+'/action',{auth:seat,post:{actionId:id,version:v,requestId:pendingRequest.key}});if(!view||code!==view.code)return;pendingRequest=null;close();if(nv.version>=view.version)view=nv;remember();renderRoom();if(view.status==='finished')notice('本局结束，可以查看完整计分。');else notice(id==='tutorial:skip'?'指引已跳过，可以继续本局。':view.mode==='classic'&&view.seats.find(s=>s.id===view.me)?.ready?'已锁定选择，等待其他城主。':'行动已确认，牌桌已更新。')}catch(e){fail(e);if(e.status===409){pendingRequest=null;close();const r=await callApi('./api/rooms/'+code,{auth:seat}).catch(()=>null);if(r&&view&&r.view.version>=view.version){view=r.view;renderRoom()}}}finally{lock(false);schedule()}}
+async function submitAction(id,atVersion){if(busy||!view)return;const code=view.code,seat=token,v=atVersion??view.version;if(!pendingRequest||pendingRequest.id!==id||pendingRequest.v!==v)pendingRequest={id,v,key:globalThis.crypto?.randomUUID?.()||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2))};clearTimeout(timer);lock(true);try{const {view:nv}=await callApi('./api/rooms/'+code+'/action',{auth:seat,post:{actionId:id,version:v,requestId:pendingRequest.key}});if(!view||code!==view.code)return;pendingRequest=null;close();const previous=view;if(nv.version>=view.version)view=nv;if(id!=='tutorial:skip')hapticChange(previous,view,'local');remember();renderRoom();if(view.status==='finished')notice('本局结束，可以查看完整计分。');else notice(id==='tutorial:skip'?'指引已跳过，可以继续本局。':view.mode==='classic'&&view.seats.find(s=>s.id===view.me)?.ready?'已锁定选择，等待其他城主。':'行动已确认，牌桌已更新。')}catch(e){fail(e);if(e.status===409){pendingRequest=null;close();const r=await callApi('./api/rooms/'+code,{auth:seat}).catch(()=>null);if(r&&view&&r.view.version>=view.version){view=r.view;renderRoom()}}}finally{lock(false);schedule()}}
 function codeBadge(){return '<span class="codebadge">房间 '+E(view.code)+'</span>'}
 function tag(c){const [n,i]=family(c);return '<span class="familytag f-'+fam(c)+'">'+ic(i,13)+' '+n+'</span>'}
 function chosen(c){return !!c&&(view.actions||[]).some(a=>a.cardId===c.id&&a.id===view.tutorial?.targetActionId)}

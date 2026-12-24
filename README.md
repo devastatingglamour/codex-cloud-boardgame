@@ -23,6 +23,10 @@ npm start
 
 Run the server on Node 24, then open the address above. No third-party runtime packages are required. For remote play, deploy one stateful service and share its public HTTPS **room invitation**, not its loopback address. Availability depends on the chosen host and connecting networks.
 
+### 可选触感 / Optional haptics
+
+支持震动的触屏设备可在牌桌顶部打开「震动反馈」，默认关闭，两款游戏共用本浏览器的选择。确认自己的有效游戏动作有一次短促反馈；当该动作引发结算或新轮次时给双短反馈。恢复席位、页面隐藏、等待或拒绝动作不会震动；不支持震动的设备照常游玩。本版没有 BGM 或音效，且不会自动播放音频。/ On supported touch devices the top-bar vibration option is off by default and shared across both tables; short feedback accompanies the player’s accepted actions, doubled for a round or settlement transition from that action. Reloads, polling, rejected moves, and hidden pages are silent. Devices without vibration play normally. This edition contains no BGM or sound effects.
+
 ## 部署、数据和回滚 / Operate and recover
 
 | 设置 / Setting | 用途 / Purpose |
