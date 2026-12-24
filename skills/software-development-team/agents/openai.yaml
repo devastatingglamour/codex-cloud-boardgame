@@ -1,4 +1,4 @@
 interface:
-  display_name: "软件开发团队"
+  display_name: "Software Development Team"
   short_description: "七角色从市场验证到代码交付，含国内节点选型、真实验收与耗时统计"
-  default_prompt: "用 $software-development-team 交付一个可玩的桌游，列出真实验收结果和首版耗时。"
+  default_prompt: "用软件开发团队帮我做一个可玩的桌游（$software-development-team），列出真实验收结果和首版耗时。"
