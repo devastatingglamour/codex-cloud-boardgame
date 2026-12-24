@@ -109,6 +109,7 @@ Create an isolated module, register it, verify the whole player journey, update 
 | [`games/seven-cities/public/art/classic.svg`](games/seven-cities/public/art/classic.svg) | 多人模式原创矢量插图。 | Original vector illustration of the multiplayer drafting mode. |
 | [`games/seven-cities/public/art/duel.svg`](games/seven-cities/public/art/duel.svg) | 双人对决原创矢量插图。 | Original vector illustration of the duel mode. |
 | [`games/seven-cities/public/art/emblem.svg`](games/seven-cities/public/art/emblem.svg) | 城邦徽记原创矢量插图。 | Original vector illustration of the city emblem. |
+| [`games/seven-cities/public/art/families.svg`](games/seven-cities/public/art/families.svg) | 七种建筑类别的原创建筑图版，供两种玩法的正面卡牌区分使用。 | Original pictorial plates for seven building families, used on visible cards in both modes. |
 | [`games/seven-cities/public/art/harbor.svg`](games/seven-cities/public/art/harbor.svg) | 港湾原创矢量插图。 | Original vector illustration of the harbor. |
 | [`games/seven-cities/public/art/pyramid.svg`](games/seven-cities/public/art/pyramid.svg) | 金字塔原创矢量插图。 | Original vector illustration of the pyramid. |
 | [`games/seven-cities/public/art/temple.svg`](games/seven-cities/public/art/temple.svg) | 神庙原创矢量插图。 | Original vector illustration of the temple. |

@@ -11,3 +11,4 @@
 - 将版本说明、可运行源码和双语索引集中到本仓库；保留来源提交的规则逻辑，未承诺扩展包或完整商业版牌库。 / One platform release, runnable source and bilingual file inventory; no expansions or claims of complete official reproduction.
 - 大厅新增帆船与古城原创插画；实战桌面有海图、罗盘与航迹，或石刻马赛克与时代进度。 / Original maritime and city illustrations carry into the playable tables, with a nautical chart and engraved mosaic progress displays.
 - 两款牌桌在支持的触屏设备上提供默认关闭的可选短震动反馈；设备不支持时不影响游玩。 / Opt-in haptic feedback on supported touch devices, off by default, with no effect on unsupported devices.
+- 首轮视觉复验修正：增强黑帆席位、手牌与船纹；七城双人/多人使用分别设计的七类建筑图版，只显示本来可见的正面卡。 / First visual review refinements: richer Skull King seats and cards, distinct illustrated building-family plates for visible cards in both Seven Cities modes.

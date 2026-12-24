@@ -42,3 +42,17 @@
 /* Ledger plaques keep banked points distinct from the current trick count. */
 .felt .seat-ledger{display:block;width:100%;margin-top:2px;padding:2px 1px 0;border-top:1px solid #d2b5755c;color:#f6dca2;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;}
 @media(max-width:650px){.felt .seat-ledger{font-size:10px;margin-top:2px}}
+/* Seat portraits and illustrated deck keep the nautical table alive between tricks. */
+.felt .seat-grid{display:grid;grid-template-columns:repeat(var(--crew-cols,3),minmax(0,1fr));gap:8px;width:min(100%,990px);margin:4px auto 0;}
+.felt .seat{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:9px;align-content:center;max-width:none;min-width:0;padding:7px 9px 7px 7px;background:#153a32e8;border-color:#9fae887a;box-shadow:inset 0 0 0 1px #bca0751f,0 2px 4px #10291f3b;text-align:left;}
+.felt .seat.active{border-color:#fbd58a;background:#3b5038;box-shadow:inset 0 0 0 1px #c5ad71,0 2px 4px #112e2760;}
+.crew-badge{grid-row:1/span 3;display:grid;place-items:center;align-self:center;min-width:0;}
+.crew-portrait{display:block;width:100%;height:auto;max-height:48px;}
+.felt .seat-who,.felt .seat-detail,.felt .seat-ledger{grid-column:2;min-width:0;}
+.felt .seat-ledger{border-top:1px solid #c2a96e58;}
+.felt .trick-field{min-height:122px;}
+.felt .field-empty svg{width:68px;height:68px;}
+.card .card-emblem{width:90%;filter:drop-shadow(0 1px 0 #153d3619);}
+@media(min-width:841px){.handcard .card{width:80px;height:111px}.handcard .pip{font-size:18px}.handcard .cname{font-size:13px;margin-bottom:7px}.played .card{width:71px;height:98px}.played{max-width:87px}.felt .trick-field{gap:10px;min-height:138px}}
+@media(max-width:650px){.felt .seat-grid{grid-template-columns:repeat(var(--crew-phone-cols,3),minmax(0,1fr));gap:4px}.felt .seat{grid-template-columns:25px minmax(0,1fr);padding:4px 4px 3px;column-gap:3px}.crew-portrait{max-height:26px}.felt .seat-who{font-size:11px}.felt .seat-detail{font-size:10px;line-height:1.28;white-space:normal}.felt .seat-ledger{grid-column:1/-1;text-align:center;font-size:9px}.felt .field-empty svg{width:48px;height:48px}.felt .trick-field{min-height:100px}.card .card-emblem{width:92%}}
+@media(max-width:355px){.felt .seat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}

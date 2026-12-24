@@ -32,20 +32,16 @@ dialog{border:1px solid #a8b4a0;border-radius:15px;color:var(--ink);background:#
 .scores article{box-shadow:inset 0 3px #bdab79;}
 @media(max-width:620px){.table-header{min-height:66px;padding:9px 10px}.table-header h1{font-size:1.45rem}.era-progress{margin-left:4px;gap:2px}.playing-pane>.hand{padding:9px 4px;gap:5px}.duel-board{background-size:auto 100%;}.table-header .table-utilities{flex-shrink:0}.cardback .back-grid .ico{width:15px;height:15px}}
 @media(forced-colors:active){.board-card,.hand-card,.playing-pane,.table-header{border:1px solid CanvasText}.board-card.exposed{outline:1px solid Highlight}.era-progress .current{background:Highlight}}
-/* Familiar material textures without repeating proprietary physical cards.
-   The original miniatures are decorative, and only adorn known face-up cards. */
-.board-card.f-brown{--stone-engraving:url(./art/terrace.svg)}
-.board-card.f-gray{--stone-engraving:url(./art/beacon.svg)}
-.board-card.f-blue{--stone-engraving:url(./art/temple.svg)}
-.board-card.f-green{--stone-engraving:url(./art/pyramid.svg)}
-.board-card.f-red{--stone-engraving:url(./art/beacon.svg)}
-.board-card.f-yellow{--stone-engraving:url(./art/terrace.svg)}
-.board-card.f-purple{--stone-engraving:url(./art/temple.svg)}
-.board-card:not(.cardback)::before{content:"";position:absolute;inset:24% 3px 15%;background:var(--stone-engraving) right center/auto 100% no-repeat;opacity:.28;pointer-events:none;}
-.board-card:not(.cardback)>*{position:relative;z-index:1}
-.board-card:not(.cardback)>b{text-shadow:0 1px #fffaf0,1px 0 #fffaf0,-1px 0 #fffaf0}
-.board-card:not(.cardback) .slot-state{background:#fffaf0b5;border-radius:0 0 4px 4px}
-.board-card.covered:not(.cardback)::before{opacity:.16}
 .miltrack{height:13px;border:1px solid #998b62;border-radius:3px;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / 18 - 1px),#4e594d91 calc(100% / 18 - 1px),#4e594d91 calc(100% / 18)),linear-gradient(90deg,#a16452,#e2d4ac 45% 55%,#6b8f98);box-shadow:inset 0 1px 2px #806f4747}
 .miltrack i{top:-4px;height:19px;width:11px;border:2px solid #ecd6a4;background:#293f39;box-shadow:0 1px 2px #393b2c69}
-@media(max-width:620px){.board-card:not(.cardback)::before{opacity:.15}.board-card.covered:not(.cardback)::before{opacity:.1}}
+/* One distinct original vignette for each of seven building families.
+   Unknown cards retain their old sealed backs; no illustration for hidden cards. */
+.family-engraving{display:block;height:100%;width:100%;max-width:100%;}
+.card-art .family-engraving,.illustration .family-engraving{width:auto;max-width:100%;height:100%;margin:0 auto;}
+.card-art{height:76px;background:linear-gradient(150deg,var(--pale),#fcf2da);}
+.board-card{height:105px;}
+.board-card .slot-art{flex:1 1 27px;min-height:18px;max-height:39px;display:block;overflow:hidden;background:linear-gradient(135deg,var(--pale),#fdf3dd);padding:1px 3px;border-bottom:1px solid #c6b89b;}
+.board-card:not(.cardback)>b{padding-top:3px;}
+.board-card.covered:not(.cardback) .slot-art{opacity:.7;}
+.board-card .slot-state{flex:none;}
+@media(max-width:620px){.board-card{height:85px}.board-card .slot-art{min-height:17px;max-height:25px;padding:1px}.board-card:not(.cardback)>b{padding-top:2px}.card-art{height:58px}}
