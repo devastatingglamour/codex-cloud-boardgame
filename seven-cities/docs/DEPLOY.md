@@ -4,7 +4,7 @@
 
 ## 自己先玩：本机
 
-解压完整源码，安装 Node.js **24**（含内置 SQLite），在项目根目录运行 `node server.mjs`；Windows 也可以双击 `start-windows.cmd`。默认在本机浏览器打开 **http://127.0.0.1:8793/**。在牌桌中先选“双人对决”或“多人传牌”，再选互动教学或机器人练习。没有外部字体、第三方登录或数据库安装步骤。端口冲突时先关闭本次启动的进程，或用 `node server.mjs --port 8794`，不要停用已经在跑的游戏。
+解压七城纪元独立 ZIP，或克隆桌游库后进入 `seven-cities/`。安装 Node.js **24**（含内置 SQLite），在游戏目录（与 `compose.yaml` 同级）运行 `node server.mjs`；Windows 也可以双击 `start-windows.cmd`。默认在本机浏览器打开 **http://127.0.0.1:8793/**。在牌桌中先选“双人对决”或“多人传牌”，再选互动教学或机器人练习。没有外部字体、第三方登录或数据库安装步骤。端口冲突时先关闭本次启动的进程，或用 `node server.mjs --port 8794`，不要停用已经在跑的游戏。
 
 - `HOST` 默认 `127.0.0.1`；`PORT` 默认 `8793`，不需要开放系统防火墙。
 - `WONDERS_DB` 默认项目 `data/rooms.sqlite`，可设绝对路径。在容器中为 `/data/rooms.sqlite`。
@@ -15,7 +15,7 @@
 
 ## 私有站
 
-所有游戏、房间身份和计分在本机 Node 与 Worker 上复用；Worker 把服务端状态留在 D1（绑定 **DB**），不是放进访客浏览器。构建须使用 Node.js 24，在具有本项目标识的 checkout 运行 `node scripts/build-site.mjs`。构建只收集明确支持的公开资源和本项目相对导入的服务端代码，无网络下载。产物为 `dist/server/index.js`、`dist/.openai/hosting.json`、`dist/drizzle/0000_rooms.sql`。由站点拥有者经正式 Sites 流程部署，由平台应用迁移；不在请求处理时重建表。私有入口只有所有者可用，不是匿名好友网址。
+所有游戏、房间身份和计分在本机 Node 与 Worker 上复用；Worker 把服务端状态留在 D1（绑定 **DB**），不是放进访客浏览器。构建须使用 Node.js 24，在上述游戏目录配置自己的 Sites 项目标识后运行 `node scripts/build-site.mjs`。构建只收集明确支持的公开资源和本项目相对导入的服务端代码，无网络下载。产物为 `dist/server/index.js`、`dist/.openai/hosting.json`、`dist/drizzle/0000_rooms.sql`。由站点拥有者经正式 Sites 流程部署，由平台应用迁移；不在请求处理时重建表。私有入口只有所有者可用，不是匿名好友网址。
 
 在平台回滚前保留上一版源码与迁移编号；已应用的迁移不能修改，变更追加新编号，先演练恢复。在可用的托管管理/导出能力中另做 D1 数据快照，平台源码回滚不等于数据库回滚。同源 HTTP 客户端按座位查询可见状态；不在邀请链接附带席位令牌，不以 200 首页代替真玩验收。上线后遇到 5xx、房间写入冲突或磁盘异常，先复查本局流程/最近部署，勿清库或输出凭据。未设置后台常驻监控。
 
