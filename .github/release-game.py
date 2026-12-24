@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -32,7 +33,9 @@ def gh(*args):
     return run('gh', *args)
 
 def api(route):
-    return json.loads(gh('api', 'repos/' + REPO + '/' + route))
+    # Reads after a write must not reuse a cached list of drafts or assets.
+    join='&' if '?' in route else '?'
+    return json.loads(gh('api', 'repos/' + REPO + '/' + route + join + 'verify=' + str(time.time_ns())))
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -88,15 +91,14 @@ def package(entry, folder):
 def publish(entry, folder, files, body):
     tag = entry['tag']
     # Listing includes drafts when authorized; do not silently create duplicate releases.
-    items = json.loads(gh('api','--paginate','--slurp','repos/'+REPO+'/releases?per_page=100'))
+    items = json.loads(gh('api','--paginate','--slurp','repos/'+REPO+'/releases?per_page=100&verify='+str(time.time_ns())))
     matches = [r for page in items for r in page if r['tag_name'] == tag]
     need(len(matches) <= 1,'Multiple releases for tag')
     if not matches:
-        notes = folder/(tag+'.md')
-        notes.write_bytes(body.encode())
-        gh('release','create',tag,'--repo',REPO,'--verify-tag','--draft','--title',entry['title'],'--notes-file',str(notes))
-        items = json.loads(gh('api','--paginate','--slurp','repos/'+REPO+'/releases?per_page=100'))
-        matches = [r for page in items for r in page if r['tag_name'] == tag]
+        r = json.loads(gh('api','--method','POST','repos/'+REPO+'/releases',
+            '-f','tag_name='+tag,'-f','name='+entry['title'],'-f','body='+body,
+            '-F','draft=true','-F','prerelease=false','-f','make_latest=false'))
+        matches = [r]
     need(len(matches)==1,'Cannot identify release')
     r = matches[0]
     need(r['name']==entry['title'] and (r['body'] or '').replace('\r\n','\n').strip()==body.strip()
@@ -106,8 +108,8 @@ def publish(entry, folder, files, body):
     for f in files:
         a = assets().get(f.name)
         if not a:
-            gh('release','upload',tag,str(f),'--repo',REPO)
-            a = assets().get(f.name)
+            endpoint=r['upload_url'].split('{',1)[0]+'?name='+f.name
+            a=json.loads(gh('api','--method','POST',endpoint,'-H','Content-Type: application/octet-stream','--input',str(f)))
         need(a and a['state']=='uploaded' and a['size']==f.stat().st_size,'Asset missing: '+f.name)
         expected = digest(f.read_bytes())
         if a.get('digest'):
@@ -117,7 +119,7 @@ def publish(entry, folder, files, body):
             need(digest(raw)==expected,'Download mismatch: '+f.name)
     need(set(assets())=={f.name for f in files}, 'Unexpected release attachment')
     if r['draft']:
-        gh('release','edit',tag,'--repo',REPO,'--draft=false','--latest=false')
+        gh('api','--method','PATCH','repos/'+REPO+'/releases/'+str(r['id']),'-F','draft=false','-f','make_latest=false')
     public = api('releases/tags/'+tag)
     need(not public['draft'] and not public['prerelease'] and public['id']==r['id'],'Not publicly released')
     print(public['html_url'],flush=True)
@@ -127,7 +129,9 @@ if __name__=='__main__':
     need(mode in ('package','publish'), 'Use package <directory> or publish')
     if mode=='publish':
         need(os.environ.get('GITHUB_REPOSITORY')==REPO and os.environ.get('GITHUB_REF')=='refs/heads/main','Publish only from this repository main')
-    all_entries=json.loads((ROOT/'.github/game-releases.json').read_text(encoding='utf-8'))
+    manifest=json.loads((ROOT/'.github/game-releases.json').read_text(encoding='utf-8'))
+    need(manifest['format']==1,'Unsupported release manifest')
+    all_entries=manifest['releases']
     need(len({x['tag'] for x in all_entries})==len(all_entries),'Duplicate tag')
     with tempfile.TemporaryDirectory() as tmp:
         target=pathlib.Path(sys.argv[2]) if mode=='package' else pathlib.Path(tmp)
