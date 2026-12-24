@@ -81,33 +81,46 @@ def package(entry, folder):
     checksum.write_bytes((digest(out.read_bytes()) + '  ' + out.name + '\n').encode())
     source = BASE + '/tree/' + tag + (('/' + path) if path != '.' else '')
     body = (entry['summary'] + '\n\n### 这个版本有什么变化\n' + '\n'.join('- '+x for x in entry['changes'])
-            + '\n\n**验证：**'+entry['validation']
+            + '\n\n**验证：** '+entry['validation']
             + '\n\n**下载 / Download:** Assets → `'+out.name+'`（本游戏独立源码，可运行）。'
             + ' 解压后使用 Node.js 24，在项目目录双击 `start-windows.cmd` 或运行 `node server.mjs`。'
             + ' 同名 `.sha256` 可校验下载。\n\n[本版游戏源码 / Tagged game source]('+source+') · `'+sha+'`。'
             + ' GitHub 自动附带的 “Source code” 是整库快照；只玩本游戏请选上面的同名 ZIP。\n')
     return out, checksum, body
 
-def publish(entry, folder, files, body):
+def publish(entry, folder, files, body, review_only=False):
     tag = entry['tag']
+    repair = entry.get('notes_repair')
     # Listing includes drafts when authorized; do not silently create duplicate releases.
     items = json.loads(gh('api','--paginate','--slurp','repos/'+REPO+'/releases?per_page=100&verify='+str(time.time_ns())))
     matches = [r for page in items for r in page if r['tag_name'] == tag]
     need(len(matches) <= 1,'Multiple releases for tag')
     if not matches:
+        need(not repair, 'Existing published release required for notes repair: '+tag)
         r = json.loads(gh('api','--method','POST','repos/'+REPO+'/releases',
             '-f','tag_name='+tag,'-f','name='+entry['title'],'-f','body='+body,
             '-F','draft=true','-F','prerelease=false','-f','make_latest=false'))
         matches = [r]
     need(len(matches)==1,'Cannot identify release')
     r = matches[0]
-    need(r['name']==entry['title'] and (r['body'] or '').replace('\r\n','\n').strip()==body.strip()
-         and not r['prerelease'], 'Release metadata differs; review instead of overwriting: '+tag)
+    current = (r['body'] or '').replace('\r\n','\n').strip()
+    matches_notes = r['name']==entry['title'] and current==body.strip()
+    if repair:
+        need(not r['draft'] and not r['prerelease'] and r['published_at']==repair['published_at'],
+             'Historical release identity differs: '+tag)
+        need(matches_notes or (r['name']==repair['from_title'] and digest(current.encode())==repair['from_body_sha256']),
+             'Historical notes differ from the explicitly approved repair: '+tag)
+    else:
+        need(matches_notes and not r['prerelease'], 'Release metadata differs; review instead of overwriting: '+tag)
     def assets():
         return {a['name']:a for a in api('releases/'+str(r['id'])+'/assets?per_page=100')}
+    prior_assets = assets()
+    if repair:
+        need(set(prior_assets)=={f.name for f in files}, 'Historical attachments differ: '+tag)
     for f in files:
-        a = assets().get(f.name)
+        a = prior_assets.get(f.name)
         if not a:
+            need(not repair,'Notes repair may not upload assets: '+tag)
             endpoint=r['upload_url'].split('{',1)[0]+'?name='+f.name
             a=json.loads(gh('api','--method','POST',endpoint,'-H','Content-Type: application/octet-stream','--input',str(f)))
         need(a and a['state']=='uploaded' and a['size']==f.stat().st_size,'Asset missing: '+f.name)
@@ -118,10 +131,23 @@ def publish(entry, folder, files, body):
             raw = gh('api','--header','Accept: application/octet-stream','repos/'+REPO+'/releases/assets/'+str(a['id']))
             need(digest(raw)==expected,'Download mismatch: '+f.name)
     need(set(assets())=={f.name for f in files}, 'Unexpected release attachment')
-    if r['draft']:
+    if review_only:
+        return
+    if repair and not matches_notes:
+        # Explicitly scoped metadata-only correction after checking every attachment.
+        gh('api','--method','PATCH','repos/'+REPO+'/releases/'+str(r['id']),
+           '-f','name='+entry['title'],'-f','body='+body)
+    elif r['draft']:
         gh('api','--method','PATCH','repos/'+REPO+'/releases/'+str(r['id']),'-F','draft=false','-f','make_latest=false')
     public = api('releases/tags/'+tag)
     need(not public['draft'] and not public['prerelease'] and public['id']==r['id'],'Not publicly released')
+    need(public['name']==entry['title'] and (public['body'] or '').replace('\r\n','\n').strip()==body.strip(),
+         'Published release text differs: '+tag)
+    if repair:
+        need(public['published_at']==r['published_at'], 'Historical publish date changed: '+tag)
+        def identity(items):
+            return {k:(v['id'],v['size'],v.get('digest'),v['created_at'],v['updated_at']) for k,v in items.items()}
+        need(identity(assets())==identity(prior_assets), 'Historical attachments changed: '+tag)
     print(public['html_url'],flush=True)
 
 if __name__=='__main__':
@@ -136,8 +162,15 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
         target=pathlib.Path(sys.argv[2]) if mode=='package' else pathlib.Path(tmp)
         target.mkdir(exist_ok=True,parents=True)
+        prepared = []
         for x in all_entries:
             z,s,body=package(x,target)
             print(x['tag'],z.stat().st_size,digest(z.read_bytes()),flush=True)
-            if mode=='publish':
-                publish(x,target,(z,s),body)
+            prepared.append((x,(z,s),body))
+        if mode=='publish':
+            # Verify every explicitly identified old release before any metadata changes.
+            for x,files,body in prepared:
+                if x.get('notes_repair'):
+                    publish(x,target,files,body,review_only=True)
+            for x,files,body in prepared:
+                publish(x,target,files,body)
