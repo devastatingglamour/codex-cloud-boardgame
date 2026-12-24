@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+*.db
+*.sqlite*
+*.log
+*.zip
+.env
+.env.*
+.DS_Store
+.openai/hosting.json
