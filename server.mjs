@@ -1,7 +1,6 @@
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { realpath, readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
@@ -16,23 +15,23 @@ const types = {'.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.html':'
   '.woff2':'font/woff2','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff':'font/woff'};
 const assets = new Set(['/kingdom.css','/crest.svg',...games.map(g=>g.art)]);
 const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
-// The production entry point keeps durable databases. The explicit dev mode creates
-// a fresh, isolated OS temp directory unless the operator supplies KINGDOM_DATA.
-// Dev/preview never writes room data into a possibly read-only source checkout.
+// The production entry point keeps durable databases. Explicit dev mode uses
+// isolated, in-memory SQLite connections unless the operator supplies KINGDOM_DATA.
+// This makes disposable preview environments usable without any filesystem writes.
 const {values:args}=parseArgs({options:{
   dev:{type:'boolean'},host:{type:'string'},hostname:{type:'string'},port:{type:'string',short:'p'},strictPort:{type:'boolean'}
 }});
 const host=args.host||args.hostname||process.env.HOST||'127.0.0.1',port=Number(args.port??process.env.PORT??8787);
 if(!Number.isInteger(port)||port<0||port>65535) throw RangeError('Invalid PORT');
 const temporary=Boolean(args.dev&&!process.env.KINGDOM_DATA);
-const data=temporary?mkdtempSync(join(tmpdir(),'kingdom-dev-')):resolve(process.env.KINGDOM_DATA||join(root,'data'));
-mkdirSync(data,{recursive:true});
-if(temporary) console.log('Development stores are temporary: '+data);
+const data=temporary?null:resolve(process.env.KINGDOM_DATA||join(root,'data'));
+if(data!==null)mkdirSync(data,{recursive:true});
+if(temporary) console.log('Development stores use separate in-memory databases (not saved).');
 const modules = new Map();
 for (const game of games) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(game.slug) || game.mount!=='/play/'+game.slug+'/' || modules.has(game.slug)) throw Error('Invalid or duplicate game registration');
   const {openGame} = await import('./games/'+game.slug+'/mount.mjs');
-  modules.set(game.slug, {...openGame(join(data,game.slug+'.sqlite')),pub:await realpath(join(root,'games',game.slug,'public'))});
+  modules.set(game.slug, {...openGame(temporary?':memory:':join(data,game.slug+'.sqlite')),pub:await realpath(join(root,'games',game.slug,'public'))});
 }
 const pub = await realpath(join(root,'public'));
 function send(res, status, type, body, head=false, more={}) {
@@ -88,4 +87,4 @@ const server = createServer({requestTimeout:20000,maxHeaderSize:16384},async(req
   }
 });
 server.listen(port,host,()=>console.log('桌游王国 http://'+(host.includes(':')?'['+host+']':host)+':'+server.address().port));
-for(const sig of ['SIGINT','SIGTERM']) process.once(sig,()=>server.close(()=>{for(const game of modules.values()) game.close();if(temporary)rmSync(data,{recursive:true,force:true});}));
+for(const sig of ['SIGINT','SIGTERM']) process.once(sig,()=>server.close(()=>{for(const game of modules.values()) game.close();}));

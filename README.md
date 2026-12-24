@@ -44,7 +44,7 @@ docker run --rm --name boardgame-kingdom -p 127.0.0.1:8787:8787 -v boardgame-kin
 
 ### 临时开发预览 / Isolated development preview
 
-`npm run dev -- --host 127.0.0.1 --port 3000 --strictPort` 接受明确的监听地址和端口，默认在系统临时目录建立本次开发专用的独立房间数据库，正常停止时清理，不写入正式数据目录。若明确设置 `KINGDOM_DATA`，则使用你指定的数据目录（用于回归重启恢复）。日常游玩用 `npm start` 持久保存牌局。/ The development command honors explicit host and port arguments and uses disposable databases by default; production startup continues to use durable storage.
+`npm run dev -- --host 127.0.0.1 --port 3000 --strictPort` 接受明确的监听地址和端口，默认给每款游戏独立的 SQLite 内存数据库，不写文件。浏览器刷新、回大厅再入座可恢复；**关闭预览进程后本次试牌即丢弃**，不适合保存正式牌局。若明确设置 `KINGDOM_DATA`，则使用你指定的数据目录（用于回归重启恢复）。日常游玩用 `npm start` 持久保存牌局。/ The development command honors explicit host and port arguments and uses separate in-memory SQLite databases by default, with no filesystem writes. Refreshing the browser preserves seats while the same process runs; stopping the preview discards its rooms. Production startup continues to use durable storage.
 
 ## 新桌游加入总台 / Add a table
 

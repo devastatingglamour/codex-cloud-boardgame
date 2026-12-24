@@ -112,11 +112,11 @@ for(const mode of ['duel','classic']) test('真 HTTP 七城'+mode+'：两席好�
 });
 
 
-test('开发预览 CLI 固定监听参数优先，使用可清理的独立临时数据库',async t=>{
+test('开发预览 CLI 固定监听参数优先，两个内存房间可在禁止文件写入时运行',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'kingdom-dev-qa-'));
   const env={...process.env,HOST:'invalid-for-this-test.invalid',PORT:'not-an-integer',TMPDIR:dir,TEMP:dir,TMP:dir};
   delete env.KINGDOM_DATA;
-  const child=spawn(process.execPath,['server.mjs','--dev','--host','127.0.0.1','--port','0','--strictPort'],{
+  const child=spawn(process.execPath,['--permission','--allow-fs-read=*','server.mjs','--dev','--host','127.0.0.1','--port','0','--strictPort'],{
     cwd:new URL('../',import.meta.url),env,stdio:['ignore','pipe','pipe']
   });
   const exited=once(child,'exit');
@@ -128,9 +128,18 @@ test('开发预览 CLI 固定监听参数优先，使用可清理的独立临时
   for await(const line of lines){const m=line.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){url=m[0];break;}}
   assert.ok(url,'development server failed: '+logs);
   assert.equal((await fetch(url+'/health')).status,200);
-  const names=await readdir(dir);assert.equal(names.length,1);assert.match(names[0],/^kingdom-dev-/);
-  const stores=await readdir(join(dir,names[0]));
-  assert.ok(stores.includes('skull-king.sqlite')&&stores.includes('seven-cities.sqlite'));
+  async function call(path,body,token){
+    const res=await fetch(url+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+    return {status:res.status,data:await res.json()};
+  }
+  const a=await ok(call(skull+'api/rooms',{name:'预览船长'}));
+  const b=await ok(call(seven+'api/rooms',{mode:'duel',kind:'practice',name:'预览城主',capacity:2}));
+  const sa=await ok(call(skull+'api/rooms/'+a.code,undefined,a.token));
+  const sb=await ok(call(seven+'api/rooms/'+b.view.code,undefined,b.token));
+  assert.equal(sa.view.code,a.code); assert.equal(sb.view.code,b.view.code);
+  assert.ok([401,403].includes((await call(skull+'api/rooms/'+a.code,undefined,b.token)).status));
+  assert.ok([401,403].includes((await call(seven+'api/rooms/'+b.view.code,undefined,a.token)).status));
+  assert.deepEqual(await readdir(dir),[]);
   child.kill('SIGTERM');await exited;
   assert.deepEqual(await readdir(dir),[]);
 });
