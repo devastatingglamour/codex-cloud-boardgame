@@ -1,12 +1,12 @@
 # Codex 云端桌游开发库 · Board Game Library
 
-这里收录可与朋友联机或独自练习的中文桌游。点**游戏名**看玩法和启动方式；点**版本号**看本次更新、下载单款游戏。
+中文桌游，支持好友联机与人机练习。
 
-Playable Chinese-language board games. Open a title for the guide, or a version for notes and the standalone download.
+Chinese-language board games for friends and solo practice.
 
-| 桌游 · Game | 玩法 · Play | 当前发行版 · Release |
-| --- | --- | --- |
-| [黑帆牌桌 · Black Sail Table](skull-king/) | 骷髅王基础牌局，2–8 席预测吃墩；可跟机器人练十轮。<br>Bid and take tricks across ten rounds, solo or with friends. | [v1.1.0 · 实战教学](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/skull-king-v1.1.0) |
-| [七城纪元 · Seven Cities](seven-cities/) | 双人对决或 3–7 人传牌建城；两种模式均可边玩边学。<br>Draft a civilization with 3–7 players, or play the two-player duel. | [v0.1.0 · 双模式首发](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/seven-cities-v0.1.0) |
+| 游戏 / Game | 玩法 / Overview | 本款最新发行 / Current release |
+| :--- | :--- | :--- |
+| [骷髅王 · 黑帆牌桌](skull-king/) | 2–8 人预测吃墩，十轮实战教学。<br>Black Sail Table · Trick-taking | **v1.1.0** · [下载 ZIP](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/download/skull-king-v1.1.0/skull-king-v1.1.0.zip) · [更新说明](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/skull-king-v1.1.0) |
+| [七大奇迹 · 七城纪元](seven-cities/) | 双人对决与 3–7 人传牌建城。<br>Seven Cities · Draft & duel | **v0.1.0** · [下载 ZIP](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/download/seven-cities-v0.1.0/seven-cities-v0.1.0.zip) · [更新说明](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/seven-cities-v0.1.0) |
 
-**找旧版？** [全部发行说明 · All releases](https://github.com/devastatingglamour/codex-cloud-boardgame/releases)。各游戏单独编号。请在对应 Release 的 Assets 里选 `游戏名-v版本.zip`；GitHub 自动提供的 “Source code” 和 Code 页切换 Tag 显示的是当时**整座仓库**，不是单游戏包。
+点击游戏名查看启动、玩法、历次版本和校验文件。上表 ZIP 为**单游戏独立包**；GitHub 自动生成的 `Source code` 与 Code 页 Tags 仍是历史整库快照，不用于单款游戏下载。

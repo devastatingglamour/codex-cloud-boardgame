@@ -1,36 +1,44 @@
-# 七城纪元 · 七大奇迹双模式牌桌
+# 七大奇迹 · 七城纪元 / Seven Cities
 
-**当前发行版：[v0.1.0 · 双模式首发](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/seven-cities-v0.1.0)** · [更新记录](CHANGELOG.md) · [返回桌游库](../README.md)
+非官方中文文明建设桌游练习版，含双人对决与 3–7 人传牌、互动教学、人机练习及好友房；原创牌面与图形，不含扩展。
 
-Seven Cities is an unofficial Chinese-language civilization game with a two-player duel and a 3–7-player draft. Download **`seven-cities-v0.1.0.zip`** from the release above for this game alone.
+An unofficial Chinese-language civilization-building game with a two-player duel and multiplayer drafting.
 
-中文桌游练习与好友房。包括双人对决、3–7 人传牌、可操作教学与人机练习；采用原创界面、牌面、文字与图形。本项目是非官方实现，不代表出版方或原作作者。本版具体机制、原创牌库边界请从牌桌的「规则」入口查看，不含扩展。
+## 下载与版本 / Downloads
 
-## 玩起来
+| 版本 / Version | 主要变化 / Highlights | 发行包 / Release |
+| :--- | :--- | :--- |
+| **v0.1.0** | 对决与多人双模式首发 | [下载 ZIP](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/download/seven-cities-v0.1.0/seven-cities-v0.1.0.zip) · [校验 SHA256](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/download/seven-cities-v0.1.0/seven-cities-v0.1.0.zip.sha256) · [版本说明](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/seven-cities-v0.1.0) |
 
-需要 **Node.js 24**。解压全部文件，Windows 双击 `start-windows.cmd`，或者在根目录运行：
+只选上表对应的独立 ZIP，不必下载整个桌游库。完整版本记录见 [CHANGELOG](CHANGELOG.md)。
 
-```sh
-node server.mjs
-```
+## 启动 / Quick start
 
-在本机浏览器打开 **http://127.0.0.1:8793/**。选择模式再进入新手教学、机器人练习或创建/加入好友房。**127.0.0.1 不是能转发给远方朋友的地址**；没有单独授权时，默认不公开站点或映射端口。关闭游戏不删除 SQLite 房间；不要清除浏览器里的原席凭证。
+1. 安装 [Node.js 24](https://nodejs.org/)，解压整个 ZIP 到可写目录。
+2. Windows 双击 `start-windows.cmd`；macOS / Linux 进入游戏目录运行 `node server.mjs`。
+3. 浏览器打开 http://127.0.0.1:8793/，无需 `npm install` 或构建。停止服务可在终端按 Ctrl+C。
 
-## 测试与部署
+## 玩法 / Play
 
-- `npm test`：项目自动测试。规则边界、独立客户端与实际执行结果见 [质量验收](docs/QA.md)。
-- `npm run build`：复制 `.openai/hosting.example.json` 为本地 `.openai/hosting.json`，填自己的 Sites 项目标识后生成带 D1 迁移的单 Worker；Node 本机试玩**不需要构建或 npm install**。项目标识文件仅本地保存，不提交仓库。
-- `node scripts/verify-hosts.mjs`：构建后验证 Worker/模拟 D1 适配与 SQLite 跨进程续座；不代替真实浏览器或外地网络验证。
-- [部署、恢复与临时联机](docs/DEPLOY.md) · [架构和数据边界](docs/ARCHITECTURE.md) · [产品设计](docs/PRD.md)。
+- **双人对决**：先选奇迹，再逐步取走牌阵中的可用牌；军事、科学或最终文明分决定胜负。
+- **多人版**：3–7 席一起选牌、交易和建造，三时代结束结算。
+- 选择模式后进入互动教学、机器人练习或好友房。实际游戏以牌桌「规则」入口列出的原创牌库和机制边界为准；[多人规则范围](docs/CLASSIC-RULES.md)列出差异，并非官方全牌面复刻。
 
-## 文件索引 · File guide
+## 联机与测试 / Multiplayer & tests
 
-| 入口 · Path | 用途 · Purpose |
-| --- | --- |
-| [`game/`](game/) | 多人传牌、双人对决规则与牌库 / Rules and card data for both modes |
-| [`public/`](public/) | 牌桌、规则教学与原创插画 / Tables, tutorials and original artwork |
-| [`server.mjs`](server.mjs) · [`server/`](server/) · [`ops/`](ops/) | Node 入口、房间 API 与席位/牌局存储 / Node entry, room API and persistence |
-| [`start-windows.cmd`](start-windows.cmd) | Windows 本机启动 / Local Windows launcher |
-| [`tests/`](tests/) · [`docs/QA.md`](docs/QA.md) | 规则与完整对局验证 / Rules and journey tests |
-| [`worker/`](worker/) · [`drizzle/`](drizzle/) | Worker 入口与数据库迁移 / Worker and migrations |
-| [`docs/`](docs/) · [`CHANGELOG.md`](CHANGELOG.md) | 模式规则、部署与历次更新 / Rules, deployment and version history |
+- 异地好友需真实可访问的同一 HTTPS 地址；127.0.0.1 只指本机。访问、匿名公开仅在明确授权后开启，详见[部署、临时联机与恢复](docs/DEPLOY.md)。使用原浏览器、原站点恢复座位。
+- 运行 `npm test` 验证规则、房间与完整对局。见[质量验收](docs/QA.md)。
+- `npm run build` 只在部署到自己的 Sites 时需要：复制示例 hosting 文件为本地配置并填入自己的项目标识；DB 绑定及迁移见部署文档。构建后 `node scripts/verify-hosts.mjs` 可核验 Worker/模拟 D1 及 SQLite 恢复，不等于实际外地网络验收。
+
+## 文件索引 / File guide
+
+| 路径 / Path | 用途 / Purpose |
+| :--- | :--- |
+| [game/](game/) | 两模式规则及牌库 / Rules and card data |
+| [public/](public/) | 网页牌桌、教学与插画 / Table UI, lessons, artwork |
+| [server.mjs](server.mjs) · [server/](server/) · [ops/](ops/) | Node 入口、房间和存储 / Entry, rooms, persistence |
+| [tests/](tests/) | 规则和完整对局测试 / Rules and journey tests |
+| [worker/](worker/) · [drizzle/](drizzle/) | Worker 和数据库迁移 / Worker and migrations |
+| [docs/](docs/) | 规则、设计、测试、运维 / Rules, design, tests, operations |
+
+[返回桌游库 / All board games](../README.md)
