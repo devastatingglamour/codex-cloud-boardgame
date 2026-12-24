@@ -177,25 +177,25 @@ npm run build:site
 | [`games/expansion-ui/terraforming-mars/table.css`](games/expansion-ui/terraforming-mars/table.css) | 重塑火星宽屏与手机牌桌布局、火星六角地图、企业板、资源板与项目卡样式、焦点及动画。 | Terraforming Mars desktop/mobile table layout, hex Mars map, corporation boards, resources and project cards styles, focus and motion. |
 | [`games/expansion-ui/terraforming-mars/table.mjs`](games/expansion-ui/terraforming-mars/table.mjs) | 重塑火星渲染火星六角地图、企业板、资源板与项目卡、规则引导、合法动作选择、好友房及真实结算。 | Terraforming Mars renders hex Mars map, corporation boards, resources and project cards, rules guidance, legal choices, friend rooms and outcomes. |
 | [`games/registry.mjs`](games/registry.mjs) | 十二桌实际入口、人数、模块版本、规则导览及大厅介绍的公开元数据。 | Public routes, seat counts, versions, learning prompts and lobby metadata for twelve games. |
-| [`games/seven-cities/`](games/seven-cities/) | 七城纪元双人/多人规则、牌桌和测试。 | Seven Cities duel and multiplayer rules, tables and tests. |
-| [`games/seven-cities/README.md`](games/seven-cities/README.md) | 七城纪元两种模式、教学与本作规则差异。 | Seven Cities modes, learning paths and adaptation details. |
-| [`games/seven-cities/docs/`](games/seven-cities/docs/) | 七城纪元的规则范围说明。 | Seven Cities rules and scope notes. |
+| [`games/seven-cities/`](games/seven-cities/) | 七大奇迹双人/多人规则、牌桌和测试。 | Seven Wonders duel and multiplayer rules, tables and tests. |
+| [`games/seven-cities/README.md`](games/seven-cities/README.md) | 七大奇迹两种模式、教学与本作规则差异。 | Seven Wonders modes, learning paths and adaptation details. |
+| [`games/seven-cities/docs/`](games/seven-cities/docs/) | 七大奇迹的规则范围说明。 | Seven Wonders rules and scope notes. |
 | [`games/seven-cities/docs/CLASSIC-RULES.md`](games/seven-cities/docs/CLASSIC-RULES.md) | 多人传牌轮次、交易、计分与教学适配的明确边界。 | Documents drafting, trade, scoring and teaching adaptations in multiplayer mode. |
-| [`games/seven-cities/drizzle/`](games/seven-cities/drizzle/) | 七城纪元房间数据库结构。 | Database schema for Seven Cities rooms. |
-| [`games/seven-cities/drizzle/0000_rooms.sql`](games/seven-cities/drizzle/0000_rooms.sql) | 创建七城纪元的房间版本及状态存储。 | Initial schema for Seven Cities room versions and state. |
+| [`games/seven-cities/drizzle/`](games/seven-cities/drizzle/) | 七大奇迹房间数据库结构。 | Database schema for Seven Wonders rooms. |
+| [`games/seven-cities/drizzle/0000_rooms.sql`](games/seven-cities/drizzle/0000_rooms.sql) | 创建七大奇迹的房间版本及状态存储。 | Initial schema for Seven Wonders room versions and state. |
 | [`games/seven-cities/game/`](games/seven-cities/game/) | 双人对决与多人模式的规则引擎及牌库。 | Duel and multiplayer game engines and card data. |
 | [`games/seven-cities/game/classic-data.mjs`](games/seven-cities/game/classic-data.mjs) | 多人模式的建筑、资源、城邦与牌组数据。 | Card, resource, city-board and deck data for multiplayer play. |
 | [`games/seven-cities/game/classic.mjs`](games/seven-cities/game/classic.mjs) | 执行多人传牌、邻国交易、文明建设与三时代计分。 | Resolves simultaneous drafting, neighbor trade, construction and three-age scoring. |
 | [`games/seven-cities/game/duel-data.mjs`](games/seven-cities/game/duel-data.mjs) | 双人模式建筑、奇迹、牌组与进步标记数据。 | Building, wonder, deck and progress-token data for duels. |
 | [`games/seven-cities/game/duel.mjs`](games/seven-cities/game/duel.mjs) | 处理双人牌阵、奇迹、军事科研胜利和终局计分。 | Resolves duel tableaux, wonders, military/scientific victories and final scoring. |
-| [`games/seven-cities/mount.mjs`](games/seven-cities/mount.mjs) | 把七城纪元原房间接口和独立 SQLite 数据库接入大厅服务。 | Connects the Seven Cities room API and isolated SQLite database to the host. |
-| [`games/seven-cities/ops/`](games/seven-cities/ops/) | 七城纪元的持久化与请求保护适配。 | Seven Cities persistence and request-handling adapters. |
+| [`games/seven-cities/mount.mjs`](games/seven-cities/mount.mjs) | 把七大奇迹原房间接口和独立 SQLite 数据库接入大厅服务。 | Connects the Seven Wonders room API and isolated SQLite database to the host. |
+| [`games/seven-cities/ops/`](games/seven-cities/ops/) | 七大奇迹的持久化与请求保护适配。 | Seven Wonders persistence and request-handling adapters. |
 | [`games/seven-cities/ops/node-store.mjs`](games/seven-cities/ops/node-store.mjs) | 打开、初始化和关闭 Node SQLite 房间存储。 | Opens, initializes and closes the Node SQLite room store. |
 | [`games/seven-cities/ops/store.mjs`](games/seven-cities/ops/store.mjs) | 封装房间快照序列化与版本化写入。 | Encodes room snapshots and defines version-checked SQL operations. |
 | [`games/seven-cities/ops/web.mjs`](games/seven-cities/ops/web.mjs) | 静态响应约束、请求来源与 JSON 输入检查。 | Web response helpers, origin checks and JSON input guards. |
-| [`games/seven-cities/public/`](games/seven-cities/public/) | 七城纪元的互动界面和静态资源。 | Seven Cities interactive interface and static assets. |
+| [`games/seven-cities/public/`](games/seven-cities/public/) | 七大奇迹的互动界面和静态资源。 | Seven Wonders interactive interface and static assets. |
 | [`games/seven-cities/public/app.js`](games/seven-cities/public/app.js) | 双人/多人开局、交易、选牌、教学、邀请与继续游戏。 | Manages duel/classic setup, trading, card selection, lessons, invitations and resume. |
-| [`games/seven-cities/public/art/`](games/seven-cities/public/art/) | 七城纪元手绘风格的城市建筑矢量插图。 | Original city and building vector illustrations used by Seven Cities. |
+| [`games/seven-cities/public/art/`](games/seven-cities/public/art/) | 七大奇迹手绘风格的城市建筑矢量插图。 | Original city and building vector illustrations used by Seven Wonders. |
 | [`games/seven-cities/public/art/agora.svg`](games/seven-cities/public/art/agora.svg) | 牌局内使用的原创古城集市、石刻和马赛克牌阵。 | Original engraved agora and mosaic playfield for active city tables. |
 | [`games/seven-cities/public/art/beacon.svg`](games/seven-cities/public/art/beacon.svg) | 灯塔原创矢量插图。 | Original vector illustration of the lighthouse. |
 | [`games/seven-cities/public/art/classic.svg`](games/seven-cities/public/art/classic.svg) | 多人模式原创矢量插图。 | Original vector illustration of the multiplayer drafting mode. |
@@ -207,12 +207,12 @@ npm run build:site
 | [`games/seven-cities/public/art/temple.svg`](games/seven-cities/public/art/temple.svg) | 神庙原创矢量插图。 | Original vector illustration of the temple. |
 | [`games/seven-cities/public/art/terrace.svg`](games/seven-cities/public/art/terrace.svg) | 阶地原创矢量插图。 | Original vector illustration of the terrace. |
 | [`games/seven-cities/public/icons.js`](games/seven-cities/public/icons.js) | 建筑、行动、状态及资源的矢量图标。 | Vector icons for buildings, actions, states and resources. |
-| [`games/seven-cities/public/index.html`](games/seven-cities/public/index.html) | 七城纪元牌桌入口与平台返回导航。 | Seven Cities table shell and portal navigation. |
+| [`games/seven-cities/public/index.html`](games/seven-cities/public/index.html) | 七大奇迹牌桌入口与平台返回导航。 | Seven Wonders table shell and portal navigation. |
 | [`games/seven-cities/public/rules.js`](games/seven-cities/public/rules.js) | 提供可在牌桌内阅读的规则章节、依据与版本说明。 | In-game rules sections, references and version notes. |
-| [`games/seven-cities/public/style.css`](games/seven-cities/public/style.css) | 七城纪元的卡牌、牌阵、教学和手机布局样式。 | Styles for cards, tableaux, lessons and responsive layouts. |
-| [`games/seven-cities/server/`](games/seven-cities/server/) | 七城纪元的房间与席位接口。 | Room and seat endpoints for Seven Cities. |
+| [`games/seven-cities/public/style.css`](games/seven-cities/public/style.css) | 七大奇迹的卡牌、牌阵、教学和手机布局样式。 | Styles for cards, tableaux, lessons and responsive layouts. |
+| [`games/seven-cities/server/`](games/seven-cities/server/) | 七大奇迹的房间与席位接口。 | Room and seat endpoints for Seven Wonders. |
 | [`games/seven-cities/server/api.mjs`](games/seven-cities/server/api.mjs) | 建房、加入、机器人教学、动作校验与私有视图。 | Creates and joins rooms, orchestrates guided bots, validates actions and returns private views. |
-| [`games/seven-cities/tests/`](games/seven-cities/tests/) | 七城规则、完整游戏流程与恢复回归。 | Regressions for both modes, full-game journeys and recovery. |
+| [`games/seven-cities/tests/`](games/seven-cities/tests/) | 七大奇迹规则、完整游戏流程与恢复回归。 | Regressions for both modes, full-game journeys and recovery. |
 | [`games/seven-cities/tests/duel-rules.test.mjs`](games/seven-cities/tests/duel-rules.test.mjs) | 双人模式牌阵和特殊胜利条件回归。 | Duel tableau and special-victory regressions. |
 | [`games/seven-cities/tests/duel-ui-prerequisite.test.mjs`](games/seven-cities/tests/duel-ui-prerequisite.test.mjs) | 七大奇迹对决在先手或标记选择时的普通牌仅查看状态回归。 | Seven Wonders Duel prerequisite and view-only card-state regression. |
 | [`games/seven-cities/tests/game-journeys.test.mjs`](games/seven-cities/tests/game-journeys.test.mjs) | 覆盖真实 API、教学、机器人与终局的流程测试。 | Runs API journeys covering lessons, bot games and terminal states. |
@@ -241,7 +241,7 @@ npm run build:site
 | [`public/bomb-busters.svg`](public/bomb-busters.svg) | 大厅中炸弹克星（纯虚构的有序数字几何板块、牌架和信息标记）的原创入口插画。 | Original lobby cover for Bomb Busters: fictional ordered number/shape tiles, racks and markers. |
 | [`public/carcassonne.svg`](public/carcassonne.svg) | 大厅中卡卡颂（道路、城墙、修道院拼砖与米宝）的原创入口插画。 | Original lobby cover for Carcassonne: road, city and monastery tiles with meeples. |
 | [`public/catan.svg`](public/catan.svg) | 大厅中卡坦岛（立体六角岛、资源牌、定居点与道路）的原创入口插画。 | Original lobby cover for CATAN: dimensional hex island, resource cards, settlements and roads. |
-| [`public/city.svg`](public/city.svg) | 大厅中七城纪元牌桌的城邦插画。 | City-state illustration for the Seven Cities lobby card. |
+| [`public/city.svg`](public/city.svg) | 大厅中七大奇迹牌桌的城邦插画。 | City-state illustration for the Seven Wonders lobby card. |
 | [`public/crest.svg`](public/crest.svg) | 桌游王国的原创站标。 | Original crest for the platform. |
 | [`public/cuzhi.svg`](public/cuzhi.svg) | 大厅中促织（竹笼、秋日庭院、草料和差遣木签）的原创入口插画。 | Original lobby cover for Cricket Keepers: bamboo cages, autumn courtyard, feed and worker markers. |
 | [`public/harmonies.svg`](public/harmonies.svg) | 大厅中自然和弦（微缩地貌、叠层地形与栖息动物）的原创入口插画。 | Original lobby cover for Harmonies: miniature terrain, stacked landscapes and habitat animals. |
@@ -280,7 +280,7 @@ npm run build:site
 | [`tests/platform.test.mjs`](tests/platform.test.mjs) | 验证统一入口、老两桌兼容、十二桌隔离及持久恢复。 | Checks platform mounting, original table compatibility, twelve-table isolation and recovery. |
 | [`tests/song-market-ui-presentation.test.mjs`](tests/song-market-ui-presentation.test.mjs) | 大宋百商图桌面呈现回归：汴京街铺、招幌、菜单与食客及动作反馈、适配与信息边界。 | Song Market presentation regression: Song-era streets, shop banners, menus and guests, action feedback, responsive and information boundaries. |
 | [`tests/terraforming-mars-ui-presentation.test.mjs`](tests/terraforming-mars-ui-presentation.test.mjs) | 重塑火星桌面呈现回归：火星六角地图、企业板、资源板与项目卡及动作反馈、适配与信息边界。 | Terraforming Mars presentation regression: hex Mars map, corporation boards, resources and project cards, action feedback, responsive and information boundaries. |
-| [`tests/visual-batch-a-presentation.test.mjs`](tests/visual-batch-a-presentation.test.mjs) | A批黑帆吃墩标记、七城时代轨、宝石进化提示、促织分区及触屏入口回归。 | First-batch regressions for Skull King trick markers/touch targets, Seven Wonders tracks, gem evolution and cricket zones. |
+| [`tests/visual-batch-a-presentation.test.mjs`](tests/visual-batch-a-presentation.test.mjs) | A批骷髅王吃墩标记、七大奇迹时代轨、宝石进化提示、促织分区及触屏入口回归。 | First-batch regressions for Skull King trick markers/touch targets, Seven Wonders tracks, gem evolution and cricket zones. |
 | [`tests/visual-batch-b-presentation.test.mjs`](tests/visual-batch-b-presentation.test.mjs) | B批透视私人卷宗、时空信息历史、抽象板块公开配对与大宋真实收入账单回归。 | Second-batch regressions for private Perspectives dossiers, Kronologic history, abstract tile matching and actual Song Market income. |
 | [`tests/visual-batch-c-presentation.test.mjs`](tests/visual-batch-c-presentation.test.mjs) | C批自然和弦实际旋转与图样位、卡坦摆件/生产贸易、卡卡颂拼片与占领、重塑火星全球轨/生产回执回归。 | Third-batch checks for Harmonies tile patterns, CATAN placement/trade, Carcassonne rotation/features and Terraforming Mars tracks and production receipts. |
 | [`tests/worker-site.test.mjs`](tests/worker-site.test.mjs) | 针对精确构建的Worker验证D1迁移、真实API、静态资源和旧牌桌兼容。 | Validates D1 migrations, real APIs, assets and legacy compatibility against the exact built Worker. |
