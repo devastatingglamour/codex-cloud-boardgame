@@ -17,7 +17,7 @@ An unofficial Chinese-language trick-taking game for 2–8 seats, with bots and 
 
 1. 安装 [Node.js 24 LTS](https://nodejs.org/)，解压独立 ZIP 到可写目录；若克隆整个桌游库，进入 `skull-king/`。以下命令均在游戏目录执行。
 2. Windows 双击 `start-windows.cmd`；macOS / Linux 进入游戏目录运行 `node server.mjs` 或 `sh start.sh`。
-3. 浏览器打开终端给出的地址（默认 http://localhost:8787），无需 `npm install`。停止服务可在终端按 Ctrl+C。
+3. 浏览器打开终端给出的地址（默认 [http://localhost:8787/](http://localhost:8787/)），无需 `npm install`。停止服务可在终端按 Ctrl+C。
 
 ## 玩法 / Play
 
@@ -42,4 +42,4 @@ An unofficial Chinese-language trick-taking game for 2–8 seats, with bots and 
 | [deploy/](deploy/) · [worker/](worker/) · [drizzle/](drizzle/) | 托管和数据库迁移 / Hosting and DB migrations |
 | [docs/](docs/) | 规则依据、设计、测试、运维 / Rules, design, tests, operations |
 
-[返回桌游库 / All board games](../README.md)
+[返回桌游库 / All board games](https://github.com/devastatingglamour/codex-cloud-boardgame)

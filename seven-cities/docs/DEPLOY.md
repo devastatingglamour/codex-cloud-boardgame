@@ -4,7 +4,7 @@
 
 ## 自己先玩：本机
 
-解压七城纪元独立 ZIP，或克隆桌游库后进入 `seven-cities/`。安装 Node.js **24**（含内置 SQLite），在游戏目录（与 `compose.yaml` 同级）运行 `node server.mjs`；Windows 也可以双击 `start-windows.cmd`。默认在本机浏览器打开 **http://127.0.0.1:8793/**。在牌桌中先选“双人对决”或“多人传牌”，再选互动教学或机器人练习。没有外部字体、第三方登录或数据库安装步骤。端口冲突时先关闭本次启动的进程，或用 `node server.mjs --port 8794`，不要停用已经在跑的游戏。
+解压七城纪元独立 ZIP，或克隆桌游库后进入 `seven-cities/`。安装 Node.js **24**（含内置 SQLite），在游戏目录（与 `compose.yaml` 同级）运行 `node server.mjs`；Windows 也可以双击 `start-windows.cmd`。默认在本机浏览器打开 [http://127.0.0.1:8793/](http://127.0.0.1:8793/)。在牌桌中先选“双人对决”或“多人传牌”，再选互动教学或机器人练习。没有外部字体、第三方登录或数据库安装步骤。端口冲突时先关闭本次启动的进程，或用 `node server.mjs --port 8794`，不要停用已经在跑的游戏。
 
 - `HOST` 默认 `127.0.0.1`；`PORT` 默认 `8793`，不需要开放系统防火墙。
 - `WONDERS_DB` 默认项目 `data/rooms.sqlite`，可设绝对路径。在容器中为 `/data/rooms.sqlite`。

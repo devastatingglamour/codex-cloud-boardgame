@@ -16,7 +16,7 @@ An unofficial Chinese-language civilization-building game with a two-player duel
 
 1. 安装 [Node.js 24](https://nodejs.org/)，解压独立 ZIP 到可写目录；若克隆整个桌游库，进入 `seven-cities/`。以下命令均在游戏目录执行。
 2. Windows 双击 `start-windows.cmd`；macOS / Linux 进入游戏目录运行 `node server.mjs`。
-3. 浏览器打开 http://127.0.0.1:8793/，无需 `npm install` 或构建。停止服务可在终端按 Ctrl+C。
+3. 浏览器打开 [http://127.0.0.1:8793/](http://127.0.0.1:8793/)，无需 `npm install` 或构建。停止服务可在终端按 Ctrl+C。
 
 ## 玩法 / Play
 
@@ -41,4 +41,4 @@ An unofficial Chinese-language civilization-building game with a two-player duel
 | [worker/](worker/) · [drizzle/](drizzle/) | Worker 和数据库迁移 / Worker and migrations |
 | [docs/](docs/) | 规则、设计、测试、运维 / Rules, design, tests, operations |
 
-[返回桌游库 / All board games](../README.md)
+[返回桌游库 / All board games](https://github.com/devastatingglamour/codex-cloud-boardgame)
