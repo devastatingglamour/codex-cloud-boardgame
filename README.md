@@ -11,56 +11,9 @@
 
 模块版本分别是 **1.1.0** 和 **0.1.0**；大厅与两个模块合为平台 **v1.0.0**。[查看整个平台的变更 / Changelog](CHANGELOG.md)。两作均为非官方同好作品，七城纪元含教学适配，不是官方逐牌复刻。
 
-## 从下载到开桌 / Quick start
+## 文件与目录索引 / File & folder guide
 
-下载[完整发行包](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/latest)，解压；安装 **Node.js 24.x**。不需要额外运行 `npm install`。
-
-```sh
-npm start
-```
-
-打开 **<http://127.0.0.1:8787/>**，选牌桌、看教学或开始练习。约朋友时，在游戏内开房后点击“复制邀请链接”；要让异地朋友加入，双方必须能访问同一个 HTTPS 服务地址。**本机的 127.0.0.1 地址不能发给异地朋友用。** 回王国大厅不会退出席位；用原浏览器在对应游戏恢复。只分享房间邀请，不复制浏览器存储或数据库。
-
-Run the server on Node 24, then open the address above. No third-party runtime packages are required. For remote play, deploy one stateful service and share its public HTTPS **room invitation**, not its loopback address. Availability depends on the chosen host and connecting networks.
-
-### 可选触感 / Optional haptics
-
-支持震动的触屏设备可在牌桌顶部打开「震动反馈」，默认关闭，两款游戏共用本浏览器的选择。确认自己的有效游戏动作有一次短促反馈；当该动作引发结算或新轮次时给双短反馈。恢复席位、页面隐藏、等待或拒绝动作不会震动；不支持震动的设备照常游玩。两款牌桌另有默认关闭的短点击音效：有效动作确认及该动作进入新阶段或结算时使用，不会自动播放音乐。采用原作者 Kenney 的 CC0 非音乐素材，见[来源与许可](public/sfx/SOURCES.md)；本版不含 BGM。/ On supported touch devices the top-bar vibration option is off by default and shared across both tables; short feedback accompanies the player’s accepted actions, doubled for a round or settlement transition from that action. Reloads, polling, rejected moves, and hidden pages are silent. Devices without vibration play normally. A separate opt-in sound toggle uses two short CC0 non-musical clicks by Kenney for accepted actions and stage transitions. [Source and license](public/sfx/SOURCES.md). No BGM or music is included.
-
-## 部署、数据和回滚 / Operate and recover
-
-| 设置 / Setting | 用途 / Purpose |
-| --- | --- |
-| `HOST`、`PORT` | 默认回环地址 `127.0.0.1:8787`。部署时仅让可信 HTTPS 反向代理连接服务。 / Bind address and port; put a trusted HTTPS reverse proxy in front for remote play. |
-| `KINGDOM_DATA` | 默认 `data/`；每款游戏使用不同的 SQLite 数据库。选用单一服务实例和持久卷，保留 `skull-king.sqlite` 和 `seven-cities.sqlite`，不将这些文件放进公开仓库。 / Persistent storage: separate game databases, one active instance, never publish room data. |
-| `GET /health` | 检查平台存活；同时检查 `/play/skull-king/api/health` 和 `/play/seven-cities/api/health` 可确认两个游戏的接口。 / Platform and per-game health endpoints. |
-
-在项目根运行 `npm test` 执行平台和两个游戏的自动检查。Windows 也可双击 [start-windows.cmd](start-windows.cmd) 启动。容器方式：
-
-```sh
-docker build -t boardgame-kingdom:1.0.0 .
-docker run --rm --name boardgame-kingdom -p 127.0.0.1:8787:8787 -v boardgame-kingdom-data:/data boardgame-kingdom:1.0.0
-```
-
-备份时优雅停止进程，在同一时点复制整个数据目录（包括存在的 SQLite WAL/SHM），再启动；恢复时停止服务、保留当前备份，使用对应平台版本还原整份目录。不要把真人数据放进测试环境或发布包。旧单游戏站点的浏览器座位属于原来源，新域名不会自动继承；这次部署不改旧服务或迁移活跃房间。 / Stop the server before snapshotting the complete data directory. Restore using a matching platform version. Existing seats on other origins are not automatically transferred.
-
-平台只提供一个对外的游戏端口；没有托管/隧道时，这是本地版，而非已上线的公共站点。/ The release is a runnable app, not a hosted public link.
-
-### 临时开发预览 / Isolated development preview
-
-`npm run dev -- --host 127.0.0.1 --port 3000 --strictPort` 接受明确的监听地址和端口，默认给每款游戏独立的 SQLite 内存数据库，不写文件。浏览器刷新、回大厅再入座可恢复；**关闭预览进程后本次试牌即丢弃**，不适合保存正式牌局。若明确设置 `KINGDOM_DATA`，则使用你指定的数据目录（用于回归重启恢复）。日常游玩用 `npm start` 持久保存牌局。/ The development command honors explicit host and port arguments and uses separate in-memory SQLite databases by default, with no filesystem writes. Refreshing the browser preserves seats while the same process runs; stopping the preview discards its rooms. Production startup continues to use durable storage.
-
-## 新桌游加入总台 / Add a table
-
-1. 在 `games/<slug>/` 放这款桌游的规则、牌桌、测试和模块说明；用自己的房间数据库及浏览器存储前缀，不改他人模块或建新仓库。
-2. 在[模块注册表](games/registry.mjs)添加一个模块与标题、人数、玩法和版本。验证大厅卡片、真实教学、机器人、好友房、邀请、回座、回大厅与小屏布局。测试使用临时数据库，不带走真人房间。
-3. 更新平台版本、本文索引及变更记录，回归全部游戏，再发布整个平台的附注 Tag、Release 和可运行包。两款原独立仓只是迁移出处，不是新桌游的交付目标。
-
-Create an isolated module, register it, verify the whole player journey, update the documentation and publish one complete platform release.
-
-## 文件索引 / What is in this repository?
-
-链接相对于当前提交。顶层保持简短；展开下方可逐一核对所有子目录与文件。 / Paths link to this revision. Expand the detailed inventory to inspect every tracked item.
+GitHub 上方文件列表的右侧是最近的提交说明；下表才是各文件及目录的用途。展开详情可核对全部条目。 / The file list shows the latest commit message; the guide below describes each path. Expand for the full inventory.
 
 | 文件或文件夹 / Path | 中文用途 | English purpose |
 | --- | --- | --- |
@@ -158,3 +111,50 @@ Create an isolated module, register it, verify the whole player journey, update 
 | [`tests/platform.test.mjs`](tests/platform.test.mjs) | 通过真实平台入口核查目录、游戏接口、数据隔离、恢复和静态资源。 | Checks the mounted APIs, game isolation, persistence and assets through the live platform. |
 
 </details>
+
+## 从下载到开桌 / Quick start
+
+下载[完整发行包](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/latest)，解压；安装 **Node.js 24.x**。不需要额外运行 `npm install`。
+
+```sh
+npm start
+```
+
+打开 **<http://127.0.0.1:8787/>**，选牌桌、看教学或开始练习。约朋友时，在游戏内开房后点击“复制邀请链接”；要让异地朋友加入，双方必须能访问同一个 HTTPS 服务地址。**本机的 127.0.0.1 地址不能发给异地朋友用。** 回王国大厅不会退出席位；用原浏览器在对应游戏恢复。只分享房间邀请，不复制浏览器存储或数据库。
+
+Run the server on Node 24, then open the address above. No third-party runtime packages are required. For remote play, deploy one stateful service and share its public HTTPS **room invitation**, not its loopback address. Availability depends on the chosen host and connecting networks.
+
+### 可选触感 / Optional haptics
+
+支持震动的触屏设备可在牌桌顶部打开「震动反馈」，默认关闭，两款游戏共用本浏览器的选择。确认自己的有效游戏动作有一次短促反馈；当该动作引发结算或新轮次时给双短反馈。恢复席位、页面隐藏、等待或拒绝动作不会震动；不支持震动的设备照常游玩。两款牌桌另有默认关闭的短点击音效：有效动作确认及该动作进入新阶段或结算时使用，不会自动播放音乐。采用原作者 Kenney 的 CC0 非音乐素材，见[来源与许可](public/sfx/SOURCES.md)；本版不含 BGM。/ On supported touch devices the top-bar vibration option is off by default and shared across both tables; short feedback accompanies the player’s accepted actions, doubled for a round or settlement transition from that action. Reloads, polling, rejected moves, and hidden pages are silent. Devices without vibration play normally. A separate opt-in sound toggle uses two short CC0 non-musical clicks by Kenney for accepted actions and stage transitions. [Source and license](public/sfx/SOURCES.md). No BGM or music is included.
+
+## 部署、数据和回滚 / Operate and recover
+
+| 设置 / Setting | 用途 / Purpose |
+| --- | --- |
+| `HOST`、`PORT` | 默认回环地址 `127.0.0.1:8787`。部署时仅让可信 HTTPS 反向代理连接服务。 / Bind address and port; put a trusted HTTPS reverse proxy in front for remote play. |
+| `KINGDOM_DATA` | 默认 `data/`；每款游戏使用不同的 SQLite 数据库。选用单一服务实例和持久卷，保留 `skull-king.sqlite` 和 `seven-cities.sqlite`，不将这些文件放进公开仓库。 / Persistent storage: separate game databases, one active instance, never publish room data. |
+| `GET /health` | 检查平台存活；同时检查 `/play/skull-king/api/health` 和 `/play/seven-cities/api/health` 可确认两个游戏的接口。 / Platform and per-game health endpoints. |
+
+在项目根运行 `npm test` 执行平台和两个游戏的自动检查。Windows 也可双击 [start-windows.cmd](start-windows.cmd) 启动。容器方式：
+
+```sh
+docker build -t boardgame-kingdom:1.0.0 .
+docker run --rm --name boardgame-kingdom -p 127.0.0.1:8787:8787 -v boardgame-kingdom-data:/data boardgame-kingdom:1.0.0
+```
+
+备份时优雅停止进程，在同一时点复制整个数据目录（包括存在的 SQLite WAL/SHM），再启动；恢复时停止服务、保留当前备份，使用对应平台版本还原整份目录。不要把真人数据放进测试环境或发布包。旧单游戏站点的浏览器座位属于原来源，新域名不会自动继承；这次部署不改旧服务或迁移活跃房间。 / Stop the server before snapshotting the complete data directory. Restore using a matching platform version. Existing seats on other origins are not automatically transferred.
+
+平台只提供一个对外的游戏端口；没有托管/隧道时，这是本地版，而非已上线的公共站点。/ The release is a runnable app, not a hosted public link.
+
+### 临时开发预览 / Isolated development preview
+
+`npm run dev -- --host 127.0.0.1 --port 3000 --strictPort` 接受明确的监听地址和端口，默认给每款游戏独立的 SQLite 内存数据库，不写文件。浏览器刷新、回大厅再入座可恢复；**关闭预览进程后本次试牌即丢弃**，不适合保存正式牌局。若明确设置 `KINGDOM_DATA`，则使用你指定的数据目录（用于回归重启恢复）。日常游玩用 `npm start` 持久保存牌局。/ The development command honors explicit host and port arguments and uses separate in-memory SQLite databases by default, with no filesystem writes. Refreshing the browser preserves seats while the same process runs; stopping the preview discards its rooms. Production startup continues to use durable storage.
+
+## 新桌游加入总台 / Add a table
+
+1. 在 `games/<slug>/` 放这款桌游的规则、牌桌、测试和模块说明；用自己的房间数据库及浏览器存储前缀，不改他人模块或建新仓库。
+2. 在[模块注册表](games/registry.mjs)添加一个模块与标题、人数、玩法和版本。验证大厅卡片、真实教学、机器人、好友房、邀请、回座、回大厅与小屏布局。测试使用临时数据库，不带走真人房间。
+3. 更新平台版本、本文索引及变更记录，回归全部游戏，再发布整个平台的附注 Tag、Release 和可运行包。两款原独立仓只是迁移出处，不是新桌游的交付目标。
+
+Create an isolated module, register it, verify the whole player journey, update the documentation and publish one complete platform release.
