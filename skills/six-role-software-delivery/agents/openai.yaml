@@ -1,0 +1,4 @@
+interface:
+  display_name: "六角色软件交付"
+  short_description: "从市场验证到真实联机验收、部署、代码归档，分开统计开发和等待时间"
+  default_prompt: "用 $six-role-software-delivery 交付一个可玩的桌游，列出真实验收结果和首版耗时。"
