@@ -7,7 +7,7 @@
   "engines": {"node": ">=24"},
   "scripts": {
     "start": "node server.mjs",
-    "dev": "node --watch server.mjs",
+    "dev": "node server.mjs --dev",
     "test": "node --test \"games/skull-king/qa/*.test.mjs\" \"games/seven-cities/tests/*.test.mjs\" \"tests/*.test.mjs\""
   }
 }

@@ -110,3 +110,27 @@ for(const mode of ['duel','classic']) test('真 HTTP 七城'+mode+'：两席好�
    t.diagnostic(mode+' '+kind+': '+steps+' accepted player actions');
  }
 });
+
+
+test('开发预览 CLI 固定监听参数优先，使用可清理的独立临时数据库',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'kingdom-dev-qa-'));
+  const env={...process.env,HOST:'invalid-for-this-test.invalid',PORT:'not-an-integer',TMPDIR:dir,TEMP:dir,TMP:dir};
+  delete env.KINGDOM_DATA;
+  const child=spawn(process.execPath,['server.mjs','--dev','--host','127.0.0.1','--port','0','--strictPort'],{
+    cwd:new URL('../',import.meta.url),env,stdio:['ignore','pipe','pipe']
+  });
+  const exited=once(child,'exit');
+  let logs='';
+  child.stderr.on('data',s=>{logs=(logs+s).slice(-1000)});
+  const lines=createInterface({input:child.stdout});
+  let url;
+  t.after(async()=>{if(child.exitCode===null&&child.signalCode===null){child.kill('SIGTERM');await exited;}await rm(dir,{recursive:true,force:true});});
+  for await(const line of lines){const m=line.match(/http:\/\/127\.0\.0\.1:\d+/);if(m){url=m[0];break;}}
+  assert.ok(url,'development server failed: '+logs);
+  assert.equal((await fetch(url+'/health')).status,200);
+  const names=await readdir(dir);assert.equal(names.length,1);assert.match(names[0],/^kingdom-dev-/);
+  const stores=await readdir(join(dir,names[0]));
+  assert.ok(stores.includes('skull-king.sqlite')&&stores.includes('seven-cities.sqlite'));
+  child.kill('SIGTERM');await exited;
+  assert.deepEqual(await readdir(dir),[]);
+});

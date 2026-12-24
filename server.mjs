@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { parseArgs } from 'node:util';
 import { realpath, readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +16,18 @@ const types = {'.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.html':'
   '.woff2':'font/woff2','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff':'font/woff'};
 const assets = new Set(['/kingdom.css','/crest.svg',...games.map(g=>g.art)]);
 const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
-const data = resolve(process.env.KINGDOM_DATA || join(root,'data'));
+// The production entry point keeps durable databases. The explicit dev mode creates
+// a fresh, isolated OS temp directory unless the operator supplies KINGDOM_DATA.
+// Dev/preview never writes room data into a possibly read-only source checkout.
+const {values:args}=parseArgs({options:{
+  dev:{type:'boolean'},host:{type:'string'},hostname:{type:'string'},port:{type:'string',short:'p'},strictPort:{type:'boolean'}
+}});
+const host=args.host||args.hostname||process.env.HOST||'127.0.0.1',port=Number(args.port??process.env.PORT??8787);
+if(!Number.isInteger(port)||port<0||port>65535) throw RangeError('Invalid PORT');
+const temporary=Boolean(args.dev&&!process.env.KINGDOM_DATA);
+const data=temporary?mkdtempSync(join(tmpdir(),'kingdom-dev-')):resolve(process.env.KINGDOM_DATA||join(root,'data'));
 mkdirSync(data,{recursive:true});
+if(temporary) console.log('Development stores are temporary: '+data);
 const modules = new Map();
 for (const game of games) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(game.slug) || game.mount!=='/play/'+game.slug+'/' || modules.has(game.slug)) throw Error('Invalid or duplicate game registration');
@@ -75,7 +87,5 @@ const server = createServer({requestTimeout:20000,maxHeaderSize:16384},async(req
     return send(res,400,plain,'Bad request');
   }
 });
-const host=process.env.HOST||'127.0.0.1',port=Number(process.env.PORT??8787);
-if(!Number.isInteger(port)||port<0||port>65535) throw RangeError('Invalid PORT');
 server.listen(port,host,()=>console.log('桌游王国 http://'+(host.includes(':')?'['+host+']':host)+':'+server.address().port));
-for(const sig of ['SIGINT','SIGTERM']) process.once(sig,()=>server.close(()=>{for(const game of modules.values()) game.close();}));
+for(const sig of ['SIGINT','SIGTERM']) process.once(sig,()=>server.close(()=>{for(const game of modules.values()) game.close();if(temporary)rmSync(data,{recursive:true,force:true});}));
