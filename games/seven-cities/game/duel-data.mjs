@@ -19,7 +19,7 @@ b('庭园','CCWW',6,'纪念雕像'),b('万神殿','CWPP',6,'神庙'),b('元老�
 ];
 export const decks=catalogs.map((list,a)=>list.map((c,i)=>({...c,id:'d'+(a+1)+'-'+(i+1)})));
 export const types={W:'木材',C:'黏土',S:'石料',G:'玻璃',P:'纸草'};
-export const family={brown:'原料',gray:'制品',blue:'市政',green:'科研',red:'军事',yellow:'商业',purple:'行会'};
+export const family={brown:'原料建筑',gray:'加工材料建筑',blue:'市政建筑',green:'科技建筑',red:'军事建筑',yellow:'商业建筑',purple:'行会建筑'};
 export const cards=Object.fromEntries(decks.flat().map(c=>[c.id,c]));
 const w=(id,name,cost,fx)=>({id,name,cost,...fx});
 export const wonders=Object.fromEntries([
@@ -30,14 +30,14 @@ w('pharos','亚历山大灯塔','WSPP',{vp:4,flex:'WCS'}),w('gardens','空中花
 w('mausoleum','摩索拉斯陵墓','CCGGP',{vp:2,extra:'discard'}),w('piraeus','比雷埃夫斯港','WWSC',{vp:2,flex:'GP',replay:true}),
 w('pyramid','吉萨金字塔','SSSP',{vp:9}),w('sphinx','狮身人面像','SCGG',{vp:6,replay:true}),w('zeus','奥林匹亚宙斯像','WCSPP',{vp:3,shields:1,destroy:'brown'}),w('artemis','阿耳忒弥斯神庙','WSPG',{income:12,replay:true})
 ].map(x=>[x.id,x]));
-export const tokens={agriculture:['农业','领取6币，终局4分。'],architecture:['建筑学','每座奇迹自选少付两份资源。'],economy:['经济学','获得对手向银行购买短缺资源所付的金币。'],law:['法典','新增独特科技「律法」。'],masonry:['砌筑术','蓝色市政建筑自选少付两份资源。'],math:['数学','自己的每枚进步标记（含本枚）得3分。'],philosophy:['哲学','终局7分。'],strategy:['战略','此后新建的每张红牌额外推进一格。'],theology:['神学','没有连动效果的奇迹也可以再行动一次。'],urbanism:['城市规划','立即领6币；此后连锁免费建造再领4币。']};
+export const tokens={agriculture:['农业','领取6币，终局4分。'],architecture:['建筑学','每座奇迹自选少付两份资源。'],economy:['经济学','获得对手向银行购买短缺资源所付的金币。'],law:['法典','新增独特科技「律法」。'],masonry:['砌筑术','市政建筑自选少付两份资源。'],math:['数学','自己的每枚发展标记（进步标记，含本枚）得3分。'],philosophy:['哲学','终局7分。'],strategy:['战略','此后每建造一座军事建筑，冲突指示物额外推进一格。'],theology:['神学','没有再行动效果的奇迹，也可在本时代再行动一次。'],urbanism:['城市规划','立即领6币；此后连锁免费建造再领4币。']};
 export function costInfo(e){return{fixed:+(e.cost.match(/^\d+/)||[0])[0],items:[...e.cost.replace(/\d/g,'')]};}
 export function costText(e){let {fixed,items}=costInfo(e);return [fixed?fixed+'币':null,...Object.keys(types).filter(k=>items.includes(k)).map(k=>types[k]+'×'+items.filter(r=>r===k).length)].filter(Boolean).join('、')||'免费';}
 export function describe(e){
  const a=[]; if(e.production)a.push('每回合产'+[...e.production].map(k=>types[k]).join('、'));if(e.flex)a.push('每回合任选一份：'+[...e.flex].map(k=>types[k]).join('/')); if(e.discount)a.push([...e.discount].map(k=>types[k]).join('/')+'的进口价固定为1币/份');
  if(e.income)a.push('立即领'+e.income+'币');if(e.loss)a.push('对方最多损失'+e.loss+'币');if(e.countIncome)a.push('自己的每'+(e.countIncome[0]==='wonder'?'座已建奇迹':'张'+family[e.countIncome[0]]+'牌')+'领'+e.countIncome[1]+'币');
- if(e.shields)a.push('军事推进'+e.shields+'格');if(e.science)a.push('科技：'+e.science);if(e.vp)a.push('文明分+'+e.vp);
- if(e.guild){let t=e.guild==='production'?'原料与制品总数':e.guild==='wonder'?'已建奇迹数':e.guild==='money'?'每3枚余币':(family[e.guild]+'牌数');a.push('比较两座城的'+t+'，取较高值'+(e.guild==='wonder'?'×2':'')+'计分'+(!['money','wonder'].includes(e.guild)?'；建成时同口径领币':''));}
- if(e.replay)a.push('本时代再行动一次');if(e.destroy)a.push('选择拆除对方一张'+family[e.destroy]+'牌');if(e.extra==='progress')a.push('从盒外三枚进步标记中任选一枚');if(e.extra==='discard')a.push('从已弃牌中任选一张免费建造');if(e.pre)a.push('已有「'+e.pre+'」可免费连锁');return a.join('；');
+ if(e.shields)a.push('冲突指示物推进'+e.shields+'格');if(e.science)a.push('科技：'+e.science);if(e.vp)a.push('胜利点+'+e.vp);
+ if(e.guild){let t=e.guild==='production'?'原料建筑与加工材料建筑总数':e.guild==='wonder'?'已建奇迹数':e.guild==='money'?'每3枚余币':(family[e.guild]+'牌数');a.push('比较两座城的'+t+'，取较高值'+(e.guild==='wonder'?'×2':'')+'计分'+(!['money','wonder'].includes(e.guild)?'；建成时同口径领币':''));}
+ if(e.replay)a.push('本时代再行动一次');if(e.destroy)a.push('选择拆除对方一张'+family[e.destroy]+'牌');if(e.extra==='progress')a.push('从盒外三枚发展标记（进步标记）中任选一枚');if(e.extra==='discard')a.push('从已弃牌中任选一张免费建造');if(e.pre)a.push('已有「'+e.pre+'」可连锁免费建造');return a.join('；');
 }
 export const cardView=id=>{let c=cards[id];return{id:c.id,name:c.name,family:c.family,description:describe(c),costText:costText(c),symbol:c.science,chain:c.pre,resource:c.production||'',vp:c.vp||0,shields:c.shields||0};};

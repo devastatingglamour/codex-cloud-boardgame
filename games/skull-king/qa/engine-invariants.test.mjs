@@ -70,4 +70,14 @@ test('视图复制及无效动作不会改变权威状态',()=>{
   assert.throws(()=>applyAction(r,'a',{type:'bid',value:0}));
   assert.throws(()=>project(r,'not-a-seat'));
   assert.equal(JSON.stringify(r),old);
+  // Resuming an older room renders the old explanation in current terms without touching it.
+  r.lastTrick={round:1,number:1,plays:[
+    {playerId:'a',card:{id:'mermaid-1',type:'mermaid',suit:null,rank:null},mode:null},
+    {playerId:'b',card:{id:'king-1',type:'king',suit:null,rank:null},mode:null}],
+    winnerId:'a',reason:'人鱼俘获骷髅王，即使同墩有海盗也由人鱼获胜。',bonus:40};
+  const saved=JSON.stringify(r);
+  const projected=project(r,'a').lastTrick;
+  assert.equal(projected.reason,'美人鱼俘获骷髅王，即使同墩有海盗也由美人鱼吃墩。');
+  assert.equal(projected.winnerId,'a');assert.equal(projected.bonus,40);
+  assert.equal(JSON.stringify(r),saved);
 });

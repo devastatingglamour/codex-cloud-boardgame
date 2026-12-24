@@ -86,3 +86,6 @@
 .kingdom-trail .kingdom-sound:focus-visible{outline:2px solid #a56b2c;outline-offset:2px;}
 @media(max-width:390px){.kingdom-trail .kingdom-sound{min-height:40px;padding-inline:8px}}
 @media(max-width:330px){.kingdom-trail{flex-wrap:wrap}}
+
+/* Lobby-only disclosure; no effect on any embedded game or breadcrumb. */
+.kingdom-home .k-bottom .k-disclaimer{display:block;margin:0 auto 13px;padding:0;font:500 12px/1.7 var(--k-san);color:#43524c;letter-spacing:normal;overflow-wrap:anywhere;}

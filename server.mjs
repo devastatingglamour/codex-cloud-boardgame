@@ -6,12 +6,15 @@ import { realpath, readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { games } from './games/registry.mjs';
+import { engines } from './games/expansion-core/engines.mjs';
+import { createRoomApi } from './games/expansion-core/http.mjs';
+import { openStore } from './games/expansion-core/node-store.mjs';
 import { lobby } from './public/lobby.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const {version} = JSON.parse(readFileSync(new URL('./package.json', import.meta.url),'utf8'));
 const types = {'.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.html':'text/html; charset=utf-8',
-  '.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon',
+  '.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon',
   '.woff2':'font/woff2','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff':'font/woff', '.wav':'audio/wav'};
 const assets = new Set(['/kingdom.css','/crest.svg','/sfx/click_001.wav','/sfx/click_003.wav',...games.map(g=>g.art)]);
 const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
@@ -30,10 +33,17 @@ if(temporary) console.log('Development stores use separate in-memory databases (
 const modules = new Map();
 for (const game of games) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(game.slug) || game.mount!=='/play/'+game.slug+'/' || modules.has(game.slug)) throw Error('Invalid or duplicate game registration');
-  const {openGame} = await import('./games/'+game.slug+'/mount.mjs');
-  modules.set(game.slug, {...openGame(temporary?':memory:':join(data,game.slug+'.sqlite')),pub:await realpath(join(root,'games',game.slug,'public'))});
+  if(Object.hasOwn(engines,game.slug)){
+    const engine=engines[game.slug],store=openStore(temporary?':memory:':join(data,'expansion.sqlite'),game.slug);
+    modules.set(game.slug,{handle:createRoomApi(engine,store),close:store.close,pub:await realpath(join(root,'games','expansion-ui',game.slug))});
+  }else{
+    if(!['skull-king','seven-cities'].includes(game.slug))throw Error('Missing game engine');
+    const {openGame} = await import('./games/'+game.slug+'/mount.mjs');
+    modules.set(game.slug, {...openGame(temporary?':memory:':join(data,game.slug+'.sqlite')),pub:await realpath(join(root,'games',game.slug,'public'))});
+  }
 }
 const pub = await realpath(join(root,'public'));
+const sharedPub=Object.keys(engines).length?await realpath(join(root,'games','expansion-ui','shared')).catch(()=>null):null;
 function send(res, status, type, body, head=false, more={}) {
   res.writeHead(status,{...headers,'Cache-Control':'no-store','Content-Type':type,...more});res.end(head?undefined:body);
 }
@@ -79,6 +89,7 @@ const server = createServer({requestTimeout:20000,maxHeaderSize:16384},async(req
     if(u.pathname==='/health'||u.pathname==='/api/health') return send(res,200,json,JSON.stringify({ok:true,version,games:games.length}),head);
     if(u.pathname==='/api/games') return send(res,200,json,JSON.stringify({version,games}),head);
     if(u.pathname==='/') return send(res,200,'text/html; charset=utf-8',lobby(games,version),head);
+    if(sharedPub&&u.pathname.startsWith('/expansion-ui/'))return await asset(req,res,sharedPub,u.pathname.slice('/expansion-ui'.length));
     if(assets.has(u.pathname)) return await asset(req,res,pub,u.pathname);
     return send(res,404,plain,'Not found',head);
   } catch {

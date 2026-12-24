@@ -1,13 +1,19 @@
 {
   "name": "boardgame-kingdom",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "桌游王国 | Board Game Kingdom",
   "type": "module",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "dev": "node server.mjs --dev",
-    "test": "node --test \"games/skull-king/qa/*.test.mjs\" \"games/seven-cities/tests/*.test.mjs\" \"tests/*.test.mjs\""
+    "dev": "node worker/dev.mjs",
+    "test": "node --test \"games/skull-king/qa/*.test.mjs\" \"games/seven-cities/tests/*.test.mjs\" \"games/expansion-rules/*.test.mjs\" \"tests/*.test.mjs\"",
+    "build:site": "node scripts/build-site.mjs",
+    "test:site": "node --test tests/worker-site.test.mjs",
+    "pretest": "npm run build:site",
+    "pretest:site": "npm run build:site"
   }
 }

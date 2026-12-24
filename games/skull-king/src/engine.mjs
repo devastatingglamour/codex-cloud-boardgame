@@ -31,13 +31,13 @@ export function resolveTrick(plays) {
   const king=first('king'), pirate=first('pirate'), mermaid=first('mermaid');
   let index,reason,characterBonus=0;
   if(mermaid>=0 && king>=0) {
-    index=mermaid;characterBonus=40;reason='人鱼俘获骷髅王，即使同墩有海盗也由人鱼获胜。';
+    index=mermaid;characterBonus=40;reason='美人鱼俘获骷髅王，即使同墩有海盗也由美人鱼吃墩。';
   } else if(king>=0) {
-    index=king;characterBonus=30*count('pirate');reason='没有人鱼，骷髅王压过海盗和数字牌。';
+    index=king;characterBonus=30*count('pirate');reason='没有美人鱼，骷髅王压过海盗和数字牌。';
   } else if(pirate>=0) {
-    index=pirate;characterBonus=20*count('mermaid');reason='海盗压过人鱼和数字牌；同级以先出者为胜。';
+    index=pirate;characterBonus=20*count('mermaid');reason='海盗压过美人鱼和数字牌；同级以先出者吃墩。';
   } else if(mermaid>=0) {
-    index=mermaid;reason='人鱼压过数字牌；同级以先出者为胜。';
+    index=mermaid;reason='美人鱼压过数字牌；同级以先出者吃墩。';
   } else {
     const suit=leadSuit(plays);
     let top=-1;
@@ -47,8 +47,8 @@ export function resolveTrick(plays) {
       const v=c.suit==='black'?14+c.rank:c.suit===suit?c.rank:-1;
       if(v>top){top=v;index=i;}
     }
-    if(index===undefined){index=0;reason='全员逃脱，先出逃脱者拿下这墩。';}
-    else reason=plays[index].card.suit==='black'?'本墩没有角色牌，最大的黑旗将牌获胜。':'没有将牌或角色牌，领出花色中数字最大者获胜。';
+    if(index===undefined){index=0;reason='全员打出白旗（扬帆牌），最先出白旗者吃墩。';}
+    else reason=plays[index].card.suit==='black'?'本墩没有角色牌，最大的黑色海盗旗（王牌）吃墩。':'没有王牌或角色牌，引牌花色中数字最大者吃墩。';
   }
   const flagBonus=plays.reduce((n,{card:c})=>n+(c.type==='number'&&c.rank===14?(c.suit==='black'?20:10):0),0);
   return {winnerId:plays[index].playerId,reason,bonus:flagBonus+characterBonus};
@@ -159,9 +159,9 @@ function start(r,id,bots=0){
   beginRound(r);
 }
 function bid(r,p,val){
-  need(r.phase==='bidding','WRONG_PHASE','现在不是报墩阶段。',409);
-  need(p.bid===null,'BID_LOCKED','你的报墩已锁定。',409);
-  need(Number.isInteger(val)&&val>=0&&val<=r.handSize,'INVALID_BID','报墩必须是 0 到本轮手牌数之间的整数。');
+  need(r.phase==='bidding','WRONG_PHASE','现在不是下注阶段。',409);
+  need(p.bid===null,'BID_LOCKED','你的下注已锁定。',409);
+  need(Number.isInteger(val)&&val>=0&&val<=r.handSize,'INVALID_BID','下注（预测吃墩数）必须是 0 到本轮手牌数之间的整数。');
   p.bid=val;
   if(activeSeats(r).every(x=>x.bid!==null)){r.phase='playing';beginTrick(r,after(r,r.dealerId));}
 }
@@ -183,14 +183,14 @@ function play(r,p,id,mode){
   need(r.turnId===p.id,'OUT_OF_TURN','还没轮到你。',409);
   const index=p.hand.findIndex(c=>c.id===id);need(index>=0,'NO_CARD','手上没有这张牌。');
   const card=p.hand[index];
-  if(card.type==='tigress')need(mode==='pirate'||mode==='escape','TIGRESS_MODE','请声明虎妞作为海盗还是逃脱。');
-  else need(mode===undefined||mode===null,'UNEXPECTED_MODE','只有虎妞可以切换身份。');
-  need(p.ghost||legalCards(p.hand,r.trick).some(c=>c.id===id),'FOLLOW_SUIT','手里有领出花色：请跟花或出特殊牌。',409);
+  if(card.type==='tigress')need(mode==='pirate'||mode==='escape','TIGRESS_MODE','请选择母老虎作为海盗还是白旗（扬帆牌）。');
+  else need(mode===undefined||mode===null,'UNEXPECTED_MODE','只有母老虎可以切换身份。');
+  need(p.ghost||legalCards(p.hand,r.trick).some(c=>c.id===id),'FOLLOW_SUIT','手里有引牌花色：请跟花色或出特殊牌。',409);
   p.hand.splice(index,1);r.trick.push({playerId:p.id,card,mode:card.type==='tigress'?mode:null});
   if(r.trick.length<r.players.length){r.turnId=r.playOrder[r.trick.length];return;}
   const outcome=resolveTrick(r.trick), winner=seat(r,outcome.winnerId);
   winner.won++;
-  if(winner.ghost){outcome.bonus=0;outcome.reason+=' 灰胡子取墩，但不记分。';}
+  if(winner.ghost){outcome.bonus=0;outcome.reason+=' 灰胡子吃墩，但不计分。';}
   else winner.potentialBonus+=outcome.bonus;
   const num=r.players.reduce((t,s)=>t+s.won,0);
   r.lastTrick={round:r.round,number:num,plays:r.trick,...outcome};r.trick=[];
@@ -232,6 +232,15 @@ export function applyAction(room,playerId,action) {
 }
 // Never return room itself, even to the host. Subscription and HTTP use this same
 // whitelist, and secrets, undealt cards and other seats’ hands are not serialized.
+function projectedLastTrick(r) {
+  const trick=r.lastTrick;
+  // Its persisted result may contain earlier terminology. Render only the reason from
+  // the public played cards (stable card IDs/types); never change old saved state,
+  // actual winner, points or history.
+  if(!trick || !Array.isArray(trick.plays) || !trick.plays.length)return trick;
+  const reason=resolveTrick(trick.plays).reason+(seat(r,trick.winnerId)?.ghost?' 灰胡子吃墩，但不计分。':'');
+  return {...trick,reason};
+}
 export function project(r,playerId){
   const p=seatOrThrow(r,playerId);
   const publicBids=r.phase!=='bidding'&&r.phase!=='lobby';
@@ -243,7 +252,7 @@ export function project(r,playerId){
     players:r.players.map(x=>({id:x.id,name:x.name,bot:x.bot,ghost:x.ghost,bid:publicBids||x.id===playerId?x.bid:null,
       bidLocked:x.bid!==null,won:x.won,score:x.score,handCount:x.hand.length})),
     hand:p.hand,legalCardIds:r.phase==='playing'&&r.turnId===playerId?legalCards(p.hand,r.trick).map(c=>c.id):[],
-    trick:r.trick,lastTrick:r.lastTrick,history:r.history,winners:r.winners
+    trick:r.trick,lastTrick:projectedLastTrick(r),history:r.history,winners:r.winners
   };
   return structuredClone(dto);
 }

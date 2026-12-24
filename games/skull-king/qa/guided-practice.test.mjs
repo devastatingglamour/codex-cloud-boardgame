@@ -27,7 +27,7 @@ function fixture(){
  return {load,calls,record,rooms};
 }
 function tutorial(p){
- p.click('tutorial');p.click({tutbid:'0'});assert.match(p.sheet(),/示例按报 1 墩/);
+ p.click('tutorial');p.click({tutbid:'0'});assert.match(p.sheet(),/示例按下注 1 墩/);
  p.click({tutbid:'1'});p.click({tutcard:'yellow'});assert.match(p.sheet(),/再选一次/);
  p.click({tutcard:'green'});assert.match(p.sheet(),/基础分 \+20/);
 }
@@ -42,7 +42,7 @@ test('跳过教学可直接开机器人完整局；学习/关提示不换房，�
  assert.equal(f.record.view.code,code);assert.equal(f.record.view.version,version);assert.match(p.main(),/data-guide-phase="bidding"/);
  p=f.load();await p.wait(()=>p.main().includes('data-guide-phase="bidding"'));assert.equal(f.record.view.me,me);
 });
-test('互动教学接入真实机器人房：十轮 55 次真人出牌、账单、终局与再来一局',async()=>{
+test('互动教学接入真实机器人房：十轮 55 次真人出牌、本轮得分、终局与再来一局',async()=>{
  const f=fixture(),p=f.load();tutorial(p);assert.equal(f.rooms.size,0);assert.match(p.sheet(),/data-do="tutorial-practice"/);
  p.click('tutorial-practice');p.click('tutorial-practice');await p.wait(()=>p.main().includes('data-guide-phase="bidding"'));
  const code=f.record.view.code;let plays=0;
@@ -56,7 +56,7 @@ test('互动教学接入真实机器人房：十轮 55 次真人出牌、账单�
   }
   const end=r===10?'finished':'roundEnd';assert.equal(f.record.view.phase,end);assert.match(p.main(),new RegExp('data-guide-phase="'+end+'"'));
   const summary=f.record.view.history.at(-1).results.find(x=>x.id===f.record.view.me);
-  assert.ok(p.main().includes('实赢 '+summary.won+' 墩'));assert.ok(p.main().includes('累计 '+summary.total+' 分。'));
+  assert.ok(p.main().includes('实际吃 '+summary.won+' 墩'));assert.ok(p.main().includes('累计 '+summary.total+' 分。'));
   if(r<10){p.click('next');await p.wait(()=>p.main().includes('data-guide-phase="bidding"'))}
  }
  assert.equal(plays,55);assert.equal(f.record.view.history.length,10);assert.equal(f.rooms.size,1);

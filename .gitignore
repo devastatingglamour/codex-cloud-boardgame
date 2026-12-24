@@ -19,6 +19,8 @@ data/
 *.sqlite3-*
 *.db
 *.db-*
-.openai/hosting.json
 .DS_Store
 Thumbs.db
+
+# Managed hosting binding is environment-specific, never part of the source release.
+.openai/hosting.json

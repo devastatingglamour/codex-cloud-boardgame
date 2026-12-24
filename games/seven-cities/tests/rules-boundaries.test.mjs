@@ -34,6 +34,11 @@ test('Duel snake draft, exact three layouts, no face-down identity, no blocked t
   }
  }
  assert.ok(flips>0);assert.ok(g.result);assert.match(g.result.reason,/文明胜利/);assert.equal(g.result.rows.length,2);
+ const old=structuredClone(g);old.result.reason='文明胜利：第三时代结束，比较总分，蓝色市政分也相同，共享胜利';
+ const snapshot=JSON.stringify(old),v=duel.project(old,'p0');
+ assert.match(v.result.reason,/第 III 时代结束，比较胜利点/);
+ assert.match(v.result.reason,/市政建筑胜利点/);assert.deepEqual(v.result.rows,old.result.rows);
+ assert.equal(JSON.stringify(old),snapshot);
  assert.deepEqual(dd.map(d=>d.length),[23,23,20,7]);
 });
 test('Duel military ±9 immediate, both directions',()=>{
@@ -42,10 +47,10 @@ test('Duel military ±9 immediate, both directions',()=>{
 test('Duel sixth unique science wins; pair chooses progress and may win through law',()=>{
  const five=[dCard('制图工坊'),dCard('药草工坊'),dCard('抄写室'),dCard('药剂师'),dCard('学园')];
  let g=dReady();g.seats[0].built=five.slice();dReveal(g,dCard('大学院'));legal(duel,g,'p0','build');
- assert.equal(g.result.winnerIds[0],'p0');assert.match(g.result.reason,/科学胜利/);
+ assert.equal(g.result.winnerIds[0],'p0');assert.match(g.result.reason,/科技胜利（科技压制）/);
  g=dReady();g.seats[0].built=five.slice();g.progress=['law','urbanism'];dReveal(g,dCard('实验室'));legal(duel,g,'p0','build');
  assert.equal(g.pending.type,'progress');assert.equal(g.result,null);legal(duel,g,'p0','progress',a=>a.targetId==='law');
- assert.match(g.result.reason,/科学胜利/);assert.equal(g.result.winnerIds[0],'p0');
+ assert.match(g.result.reason,/科技胜利（科技压制）/);assert.equal(g.result.winnerIds[0],'p0');
 });
 test('Duel pair resolves progress before revealing the next hidden card',()=>{
  const g=dReady();g.seats[0].built=[dCard('制图工坊')];g.progress=['law','urbanism'];
@@ -94,5 +99,8 @@ test('Classic scientific scoring by squares and set+7; military adjacent per age
  for(const tie of [false,true]){const h=cGame();h.age=3;h.round=6;h.players.forEach((p,i)=>{p.coins=i===0&&!tie?4:3;cHand(h,i,['wood','wood'])});
   for(const p of h.players)legal(classic,h,p.id,'sell');
   assert.deepEqual(h.result.winnerIds,tie?['p0','p1','p2']:['p0']);
+  const old=structuredClone(h);old.result.reason=tie?'三时代结算：总分和余币相同，共享胜利。':'三时代结算：总分相同，比较剩余金币。';
+  const snapshot=JSON.stringify(old),v=classic.project(old,'p0');
+  assert.match(v.result.reason,/三个时代结束：胜利点/);assert.deepEqual(v.result.rows,old.result.rows);assert.equal(JSON.stringify(old),snapshot);
  }
 });

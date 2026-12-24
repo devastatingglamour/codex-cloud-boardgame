@@ -2,7 +2,7 @@
 // Population marks, chain graph and effect families: Repos Production's Second Edition player aid.
 export const RES={w:'木材',s:'石料',o:'矿石',c:'黏土',g:'玻璃',p:'纸草',t:'织物'};
 export const SCI={a:'圆规',b:'石板',d:'齿轮'};
-export const TYPES={brown:'原料',gray:'制品',blue:'民政',green:'学术',red:'军事',yellow:'商贸',purple:'行会'};
+export const TYPES={brown:'原料建筑',gray:'加工材料建筑',blue:'市政建筑',green:'科技建筑',red:'军事建筑',yellow:'商业建筑',purple:'行会建筑'};
 export const CARDS={}; const ages=[[],[],[]];
 let era=1;
 function add(key,name,family,marks,cost,effect,chain=[]){const c={key,name,family,marks,cost,chain,...effect}; CARDS[key]=c; ages[era-1].push(c);}
@@ -36,11 +36,11 @@ for(const [k,n,c,f,s] of [['craft','机巧同业会','oosst','gray',2],['mason',
   add(k,n,'purple','',''+c, f==='wild'?wild:group(f, f==='stages'?'three':['ship','complete'].includes(f)?'self':'neighbors',0,s)); GUILDS.push(CARDS[k]);}
 export const AGES=ages;
 export const BOARDS=[
- {key:'giza',name:'沙海阶台',start:'s',stages:[['ss',vp(3)],['www',vp(5)],['oooo',vp(7)]]},
- {key:'alex',name:'星海灯塔',start:'g',stages:[['ss',vp(3)],['oo',prod('wsoc')],['gg',vp(7)]]},
- {key:'ephes',name:'月桂神殿',start:'p',stages:[['ss',vp(3)],['ww',{coins:9}],['pp',vp(7)]]},
- {key:'babylon',name:'云阶花园',start:'c',stages:[['cc',vp(3)],['www',wild],['cccc',vp(7)]]},
- {key:'rhodes',name:'海门巨像',start:'o',stages:[['ww',vp(3)],['ccc',shield(2)],['oooo',vp(7)]]},
- {key:'olymp',name:'青橄榄圣所',start:'w',stages:[['ww',vp(3)],['ss',{firstColor:true}],['oo',vp(7)]]},
- {key:'hali',name:'夕照陵园',start:'t',stages:[['cc',vp(3)],['ooo',{reclaim:true}],['tt',vp(7)]]}
+ {key:'giza',name:'吉萨金字塔',start:'s',stages:[['ss',vp(3)],['www',vp(5)],['oooo',vp(7)]]},
+ {key:'alex',name:'亚历山大灯塔',start:'g',stages:[['ss',vp(3)],['oo',prod('wsoc')],['gg',vp(7)]]},
+ {key:'ephes',name:'阿耳忒弥斯神庙',start:'p',stages:[['ss',vp(3)],['ww',{coins:9}],['pp',vp(7)]]},
+ {key:'babylon',name:'巴比伦空中花园',start:'c',stages:[['cc',vp(3)],['www',wild],['cccc',vp(7)]]},
+ {key:'rhodes',name:'罗德巨像',start:'o',stages:[['ww',vp(3)],['ccc',shield(2)],['oooo',vp(7)]]},
+ {key:'olymp',name:'奥林匹亚宙斯像',start:'w',stages:[['ww',vp(3)],['ss',{firstColor:true}],['oo',vp(7)]]},
+ {key:'hali',name:'摩索拉斯陵墓',start:'t',stages:[['cc',vp(3)],['ooo',{reclaim:true}],['tt',vp(7)]]}
 ];
