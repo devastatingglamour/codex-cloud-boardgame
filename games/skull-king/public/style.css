@@ -39,3 +39,6 @@
 .score-layout .score thead{background:#eeeee3;}
 @media(max-width:650px){.felt{padding:13px 14px 14px}.hero{background-image:linear-gradient(90deg,#163c36f4 5%,#193e37e3 45%,#1a443fa8),url(../../voyage.svg)}.voyage-progress{gap:3px;margin-top:6px}.voyage-progress i{width:9px;height:3px}.voyage-progress i.current{width:16px}.felt-status{gap:4px}.felt .seat{background:#173a33ea}.felt .seat.active{background:#394e35}.context:has(.room-title){padding-bottom:7px}}
 @media(forced-colors:active){.handcard.selected .card{outline:3px solid Highlight}.felt,.tut-felt{border:1px solid CanvasText;box-shadow:none}}
+/* Ledger plaques keep banked points distinct from the current trick count. */
+.felt .seat-ledger{display:block;width:100%;margin-top:2px;padding:2px 1px 0;border-top:1px solid #d2b5755c;color:#f6dca2;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;}
+@media(max-width:650px){.felt .seat-ledger{font-size:10px;margin-top:2px}}
