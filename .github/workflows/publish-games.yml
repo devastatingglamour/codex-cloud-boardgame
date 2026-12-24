@@ -1,0 +1,31 @@
+name: Publish individual board games
+on:
+  push:
+    branches: [main]
+    paths: ['.github/game-releases.json']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: individual-game-releases
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - name: Read the approved revision, including existing game tags
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REVISION: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch -q --tags origin "$REVISION"
+          git checkout -q --detach "$REVISION"
+      - name: Verify each project archive and publish missing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/release-game.py publish

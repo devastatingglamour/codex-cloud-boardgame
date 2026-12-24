@@ -1,10 +1,12 @@
-# Codex 云端桌游开发库
+# Codex 云端桌游开发库 · Board Game Library
 
-Codex 的云端桌游开发库，收录可运行的中文桌游项目。各桌游独立存放、独立说明与版本管理。
+这里收录可与朋友联机或独自练习的中文桌游。点**游戏名**看玩法和启动方式；点**版本号**看本次更新、下载单款游戏。
 
-| 桌游 | 简介 | 版本 |
+Playable Chinese-language board games. Open a title for the guide, or a version for notes and the standalone download.
+
+| 桌游 · Game | 玩法 · Play | 当前发行版 · Release |
 | --- | --- | --- |
-| [骷髅王 · 黑帆牌桌](skull-king/) | 2–8 人预测吃墩的卡牌桌游，含新手引导、人机练习和好友联机。 | [v1.1.0](https://github.com/devastatingglamour/codex-cloud-boardgame/tree/skull-king-v1.1.0) |
-| [七大奇迹 · 七城纪元](seven-cities/) | 双人对决与 3–7 人文明建设传牌桌游，含互动教学、人机练习及好友房。 | [v0.1.0](https://github.com/devastatingglamour/codex-cloud-boardgame/tree/seven-cities-v0.1.0/seven-cities) |
+| [黑帆牌桌 · Black Sail Table](skull-king/) | 骷髅王基础牌局，2–8 席预测吃墩；可跟机器人练十轮。<br>Bid and take tricks across ten rounds, solo or with friends. | [v1.1.0 · 实战教学](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/skull-king-v1.1.0) |
+| [七城纪元 · Seven Cities](seven-cities/) | 双人对决或 3–7 人传牌建城；两种模式均可边玩边学。<br>Draft a civilization with 3–7 players, or play the two-player duel. | [v0.1.0 · 双模式首发](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/seven-cities-v0.1.0) |
 
-点击桌游目录查看详细玩法、启动、部署、测试与各自 CHANGELOG。版本标签独立命名；历史标签保留当时的目录布局及源码，当前目录调整不改变游戏版本或规则。
+**找旧版？** [全部发行说明 · All releases](https://github.com/devastatingglamour/codex-cloud-boardgame/releases)。各游戏单独编号。请在对应 Release 的 Assets 里选 `游戏名-v版本.zip`；GitHub 自动提供的 “Source code” 和 Code 页切换 Tag 显示的是当时**整座仓库**，不是单游戏包。

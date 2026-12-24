@@ -1,6 +1,8 @@
 # 黑帆牌桌｜骷髅王在线
 
-**当前版本：1.1.0** · [版本记录](CHANGELOG.md) · [返回桌游库](../README.md)
+**当前发行版：[v1.1.0 · 实战教学](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/skull-king-v1.1.0)** · [v1.0.0 · 基础版](https://github.com/devastatingglamour/codex-cloud-boardgame/releases/tag/skull-king-v1.0.0) · [更新记录](CHANGELOG.md) · [返回桌游库](../README.md)
+
+Black Sail Table is an unofficial Chinese-language trick-taking game for 2–8 seats. Play ten rounds against bots or invite friends. Download **`skull-king-v1.1.0.zip`** from the release above for this game alone.
 中文、免注册的非官方《Skull King》基础牌局。可以一个人练习，也可以在不同的手机和电脑上与朋友同桌。牌桌会隐藏各自的手牌与尚未揭晓的预测，裁决每一墩并计算奖金。没有付费、奖池或真钱玩法。
 
 **给异地朋友开长期牌桌：**[Linux 服务器、固定域名、HTTPS 和持久牌局部署指南](docs/DEPLOY.md)。仓库是源码，不是在线房间。
@@ -34,3 +36,14 @@
 - 运行自动化：`node --test qa/*.test.mjs`。使用临时 SQLite 库，不读取现有牌局。
 - [市场调研和版本证据](docs/MARKET.md) · [需求与版本范围](docs/PRD.md) · [架构、API 和托管说明](docs/ARCH.md) · [独立质量验收](docs/QA.md)
 - Worker 适配位于 `worker/handler.mjs`，建表迁移位于 `drizzle/0000_rooms.sql`。若部署到自己的 Sites 项目，先复制源码包内的 `.openai/hosting.example.json` 为 `.openai/hosting.json`，填入自己已创建的 Site ID，并保留 D1 绑定 `DB`，再执行 `node scripts/build-site.mjs`。源码包不携带项目所有者的托管身份、任何真实牌桌数据或席位凭据。
+
+## 文件索引 · File guide
+
+| 入口 · Path | 用途 · Purpose |
+| --- | --- |
+| [`src/`](src/) · [`server.mjs`](server.mjs) | 规则、房间与 Node 服务入口 / Rules, rooms and the Node server |
+| [`public/`](public/) | 网页牌桌、互动教学与插画 / Table UI, lessons and artwork |
+| [`qa/`](qa/) · [`docs/QA.md`](docs/QA.md) | 测试与实测范围 / Tests and verified coverage |
+| [`start-windows.cmd`](start-windows.cmd) · [`start.sh`](start.sh) | 本机启动 / Local launchers |
+| [`deploy/`](deploy/) · [`worker/`](worker/) · [`drizzle/`](drizzle/) | 自托管、Worker 与数据库迁移 / Hosting, worker and migrations |
+| [`docs/`](docs/) · [`CHANGELOG.md`](CHANGELOG.md) | 设计、部署与历次更新 / Design, deployment and version history |

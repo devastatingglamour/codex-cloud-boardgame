@@ -1,0 +1,139 @@
+"""Package only the named game's tree. Never run code from historical tags."""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+REPO = 'devastatingglamour/codex-cloud-boardgame'
+BASE = 'https://github.com/' + REPO
+# Only these historical commits predate the top-level per-game directories.
+LEGACY = {
+    'skull-king-v1.0.0': 'f101f040778555388adc0c83dafe6bc459f47e33',
+    'skull-king-v1.1.0': 'edfa18e2f06820c1fb1daad5c5d0213fba593d50',
+}
+
+def need(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+def run(*args):
+    return subprocess.check_output(args, cwd=ROOT)
+
+def git(*args):
+    return run('git', *args)
+
+def gh(*args):
+    return run('gh', *args)
+
+def api(route):
+    return json.loads(gh('api', 'repos/' + REPO + '/' + route))
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def package(entry, folder):
+    tag, sha, path = (entry[key] for key in ('tag', 'commit', 'path'))
+    m = re.fullmatch(r'([a-z0-9]+(?:-[a-z0-9]+)*)-v(\d+\.\d+\.\d+)', tag)
+    need(m and re.fullmatch(r'[0-9a-f]{40}', sha), 'Invalid release identity')
+    slug, version = m.groups()
+    ref = 'refs/tags/' + tag
+    need(git('rev-parse', ref + '^{commit}').decode().strip() == sha, 'Tag moved: ' + tag)
+    need(path == slug or (path == '.' and LEGACY.get(tag) == sha), 'Unexpected project root')
+    tree = sha + (':'+path if path != '.' else '^{tree}')
+    entries = [rec.split(b'\t', 1) for rec in git('ls-tree','-rz',tree).split(b'\0') if rec]
+    files = {}
+    for meta, name in entries:
+        mode, kind, oid = meta.split()
+        name = name.decode()
+        parts = pathlib.PurePosixPath(name).parts
+        need(kind == b'blob' and mode in (b'100644', b'100755') and parts and not name.startswith('/')
+             and '..' not in parts and '\\' not in name, 'Unsupported tree entry: ' + name)
+        need(not (set(parts) & {'.github','.git','node_modules','data','skills','.agents','.codex'})
+             and not name.lower().endswith(('.sqlite','.sqlite3','.db','.pem','.pfx'))
+             and not any(p.startswith('.env') and p != '.env.example' for p in parts)
+             and not (parts[0]=='.openai' and name!='.openai/hosting.example.json'), 'Unexpected private/build file: '+name)
+        files[name] = (oid, mode)
+    need({'README.md','package.json','server.mjs','start-windows.cmd'} <= files.keys(), 'Not a standalone game')
+    manifest = json.loads(git('cat-file','blob',files['package.json'][0].decode()))
+    need((manifest['name'],manifest['version']) == (entry['package'],version), 'Wrong package or version')
+    out = folder / (tag + '.zip')
+    # Stable, uncompressed ZIP with a fixed timestamp; output bytes are reproducible across hosts.
+    with zipfile.ZipFile(out,'w') as z:
+        for name,(oid,mode) in sorted(files.items()):
+            i = zipfile.ZipInfo(tag + '/' + name, (1980,1,1,0,0,0))
+            i.create_system = 3
+            i.external_attr = int(mode,8) << 16
+            z.writestr(i, git('cat-file','blob',oid.decode()))
+    with zipfile.ZipFile(out) as z:
+        need(set(z.namelist()) == {tag+'/'+p for p in files}, 'ZIP has foreign or missing files')
+        for name,(oid,mode) in files.items():
+            need(z.read(tag+'/'+name) == git('cat-file','blob',oid.decode()), 'ZIP byte mismatch')
+    checksum = folder / (out.name + '.sha256')
+    checksum.write_bytes((digest(out.read_bytes()) + '  ' + out.name + '\n').encode())
+    source = BASE + '/tree/' + tag + (('/' + path) if path != '.' else '')
+    body = (entry['summary'] + '\n\n### 这个版本有什么变化\n' + '\n'.join('- '+x for x in entry['changes'])
+            + '\n\n**验证：**'+entry['validation']
+            + '\n\n**下载 / Download:** Assets → `'+out.name+'`（本游戏独立源码，可运行）。'
+            + ' 解压后使用 Node.js 24，在项目目录双击 `start-windows.cmd` 或运行 `node server.mjs`。'
+            + ' 同名 `.sha256` 可校验下载。\n\n[本版游戏源码 / Tagged game source]('+source+') · `'+sha+'`。'
+            + ' GitHub 自动附带的 “Source code” 是整库快照；只玩本游戏请选上面的同名 ZIP。\n')
+    return out, checksum, body
+
+def publish(entry, folder, files, body):
+    tag = entry['tag']
+    # Listing includes drafts when authorized; do not silently create duplicate releases.
+    items = json.loads(gh('api','--paginate','--slurp','repos/'+REPO+'/releases?per_page=100'))
+    matches = [r for page in items for r in page if r['tag_name'] == tag]
+    need(len(matches) <= 1,'Multiple releases for tag')
+    if not matches:
+        notes = folder/(tag+'.md')
+        notes.write_bytes(body.encode())
+        gh('release','create',tag,'--repo',REPO,'--verify-tag','--draft','--title',entry['title'],'--notes-file',str(notes))
+        items = json.loads(gh('api','--paginate','--slurp','repos/'+REPO+'/releases?per_page=100'))
+        matches = [r for page in items for r in page if r['tag_name'] == tag]
+    need(len(matches)==1,'Cannot identify release')
+    r = matches[0]
+    need(r['name']==entry['title'] and (r['body'] or '').replace('\r\n','\n').strip()==body.strip()
+         and not r['prerelease'], 'Release metadata differs; review instead of overwriting: '+tag)
+    def assets():
+        return {a['name']:a for a in api('releases/'+str(r['id'])+'/assets?per_page=100')}
+    for f in files:
+        a = assets().get(f.name)
+        if not a:
+            gh('release','upload',tag,str(f),'--repo',REPO)
+            a = assets().get(f.name)
+        need(a and a['state']=='uploaded' and a['size']==f.stat().st_size,'Asset missing: '+f.name)
+        expected = digest(f.read_bytes())
+        if a.get('digest'):
+            need(a['digest']=='sha256:'+expected, 'Conflicting asset: '+f.name)
+        else:
+            raw = gh('api','--header','Accept: application/octet-stream','repos/'+REPO+'/releases/assets/'+str(a['id']))
+            need(digest(raw)==expected,'Download mismatch: '+f.name)
+    need(set(assets())=={f.name for f in files}, 'Unexpected release attachment')
+    if r['draft']:
+        gh('release','edit',tag,'--repo',REPO,'--draft=false','--latest=false')
+    public = api('releases/tags/'+tag)
+    need(not public['draft'] and not public['prerelease'] and public['id']==r['id'],'Not publicly released')
+    print(public['html_url'],flush=True)
+
+if __name__=='__main__':
+    mode=sys.argv[1]
+    need(mode in ('package','publish'), 'Use package <directory> or publish')
+    if mode=='publish':
+        need(os.environ.get('GITHUB_REPOSITORY')==REPO and os.environ.get('GITHUB_REF')=='refs/heads/main','Publish only from this repository main')
+    all_entries=json.loads((ROOT/'.github/game-releases.json').read_text(encoding='utf-8'))
+    need(len({x['tag'] for x in all_entries})==len(all_entries),'Duplicate tag')
+    with tempfile.TemporaryDirectory() as tmp:
+        target=pathlib.Path(sys.argv[2]) if mode=='package' else pathlib.Path(tmp)
+        target.mkdir(exist_ok=True,parents=True)
+        for x in all_entries:
+            z,s,body=package(x,target)
+            print(x['tag'],z.stat().st_size,digest(z.read_bytes()),flush=True)
+            if mode=='publish':
+                publish(x,target,(z,s),body)
