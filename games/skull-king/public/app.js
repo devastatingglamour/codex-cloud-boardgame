@@ -16,7 +16,25 @@ const haptic=(()=>{
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){enabled=e.newValue==='1';sync()}});
  return settlement=>{if(!enabled||document.hidden||navigator.userActivation?.hasBeenActive===false)return;try{navigator.vibrate(settlement?[20,35,20]:18)}catch{}};
 })();
-function hapticChange(previous,next,source){if(source!=='local'||!previous||!next||previous.code!==next.code||next.version<=previous.version)return;const settled=next.round>previous.round||next.phase!==previous.phase&&['roundEnd','finished'].includes(next.phase);haptic(settled)}
+// Opt-in playback of the two local CC0, non-musical click recordings only.
+const gameSound=(()=>{
+ if(typeof Audio!=='function'||typeof document.createElement!=='function')return ()=>{};
+ const nav=document.querySelector('.kingdom-trail');if(!nav)return ()=>{};
+ let enabled=false,current=null,clips=null;
+ try{if(!new Audio().canPlayType('audio/wav'))return ()=>{};enabled=localStorage.getItem('kingdom.sound.v1')==='1'}catch{return ()=>{}}
+ const key='kingdom.sound.v1',button=document.createElement('button');button.type='button';button.className='kingdom-sound';button.setAttribute('aria-label','游戏音效');button.title='仅在确认有效操作时播放短音效，不播放背景音乐。';
+ const quiet=()=>{try{current?.pause()}catch{}current=null};
+ const sync=()=>{button.setAttribute('aria-pressed',String(enabled));button.textContent='音效：'+(enabled?'开':'关');if(!enabled)quiet()};
+ sync();nav.append(button);
+ button.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(key,enabled?'1':'0')}catch{}sync()});
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){enabled=e.newValue==='1';sync()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
+ return settlement=>{if(!enabled||document.hidden||globalThis.navigator?.userActivation?.hasBeenActive===false)return;try{
+   if(!clips){clips=['/sfx/click_003.wav','/sfx/click_001.wav'].map(src=>{const a=new Audio(src);a.preload='auto';a.volume=.32;return a})}
+   quiet();current=clips[settlement?1:0];current.currentTime=0;const p=current.play();p?.catch(()=>{});
+ }catch{}};
+})();
+function hapticChange(previous,next,source){if(source!=='local'||!previous||!next||previous.code!==next.code||next.version<=previous.version)return;const settled=next.round>previous.round||next.phase!==previous.phase&&['roundEnd','finished'].includes(next.phase);haptic(settled);gameSound(settled)}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=k=>{try{return localStorage.getItem('goldtide.'+k)||''}catch{return ''}},save=(k,v)=>{try{localStorage.setItem('goldtide.'+k,v)}catch{}};
 const suits={green:['绿鹦鹉','♧'],yellow:['黄宝箱','✦'],purple:['紫藏宝图','◇'],black:['黑旗','⚑']},faces={king:['骷髅王','♛'],pirate:['海盗','⚔'],mermaid:['人鱼','≈'],tigress:['母老虎','✧'],escape:['逃脱','↝']};

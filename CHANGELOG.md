@@ -12,3 +12,4 @@
 - 大厅新增帆船与古城原创插画；实战桌面有海图、罗盘与航迹，或石刻马赛克与时代进度。 / Original maritime and city illustrations carry into the playable tables, with a nautical chart and engraved mosaic progress displays.
 - 两款牌桌在支持的触屏设备上提供默认关闭的可选短震动反馈；设备不支持时不影响游玩。 / Opt-in haptic feedback on supported touch devices, off by default, with no effect on unsupported devices.
 - 首轮视觉复验修正：增强黑帆席位、手牌与船纹；七城双人/多人使用分别设计的七类建筑图版，只显示本来可见的正面卡。 / First visual review refinements: richer Skull King seats and cards, distinct illustrated building-family plates for visible cards in both Seven Cities modes.
+- 两款游戏共用默认关闭的可选点击音效开关，仅使用 Kenney 原始 CC0 非音乐 WAV，保留授权和出处；本版无 BGM。 / Optional shared sound toggle, off by default, with original CC0 Kenney click sounds and documented provenance; no music or BGM.

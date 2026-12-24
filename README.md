@@ -25,7 +25,7 @@ Run the server on Node 24, then open the address above. No third-party runtime p
 
 ### 可选触感 / Optional haptics
 
-支持震动的触屏设备可在牌桌顶部打开「震动反馈」，默认关闭，两款游戏共用本浏览器的选择。确认自己的有效游戏动作有一次短促反馈；当该动作引发结算或新轮次时给双短反馈。恢复席位、页面隐藏、等待或拒绝动作不会震动；不支持震动的设备照常游玩。本版没有 BGM 或音效，且不会自动播放音频。/ On supported touch devices the top-bar vibration option is off by default and shared across both tables; short feedback accompanies the player’s accepted actions, doubled for a round or settlement transition from that action. Reloads, polling, rejected moves, and hidden pages are silent. Devices without vibration play normally. This edition contains no BGM or sound effects.
+支持震动的触屏设备可在牌桌顶部打开「震动反馈」，默认关闭，两款游戏共用本浏览器的选择。确认自己的有效游戏动作有一次短促反馈；当该动作引发结算或新轮次时给双短反馈。恢复席位、页面隐藏、等待或拒绝动作不会震动；不支持震动的设备照常游玩。两款牌桌另有默认关闭的短点击音效：有效动作确认及该动作进入新阶段或结算时使用，不会自动播放音乐。采用原作者 Kenney 的 CC0 非音乐素材，见[来源与许可](public/sfx/SOURCES.md)；本版不含 BGM。/ On supported touch devices the top-bar vibration option is off by default and shared across both tables; short feedback accompanies the player’s accepted actions, doubled for a round or settlement transition from that action. Reloads, polling, rejected moves, and hidden pages are silent. Devices without vibration play normally. A separate opt-in sound toggle uses two short CC0 non-musical clicks by Kenney for accepted actions and stage transitions. [Source and license](public/sfx/SOURCES.md). No BGM or music is included.
 
 ## 部署、数据和回滚 / Operate and recover
 
@@ -149,6 +149,11 @@ Create an isolated module, register it, verify the whole player journey, update 
 | [`public/crest.svg`](public/crest.svg) | 桌游王国的原创站标。 | Original crest for the platform. |
 | [`public/kingdom.css`](public/kingdom.css) | 桌游大厅响应式视觉与两款游戏的统一返回导航。 | Responsive lobby styling and shared return navigation. |
 | [`public/lobby.mjs`](public/lobby.mjs) | 由游戏注册表渲染可选牌桌、人数与教程提示。 | Renders available tables, player counts and learning routes from the registry. |
+| [`public/sfx/`](public/sfx/) | 已获 CC0 授权的两段短点击音效与来源许可。 | Two licensed CC0 non-musical clicks plus their provenance and license. |
+| [`public/sfx/LICENSE.txt`](public/sfx/LICENSE.txt) | Kenney Interface Sounds 原始 CC0 许可文件。 | Original CC0 license for Kenney Interface Sounds. |
+| [`public/sfx/SOURCES.md`](public/sfx/SOURCES.md) | 音效出处、作者、链接、文件散列和播放场景。 | Author, source links, checksums and playback contexts for the included effects. |
+| [`public/sfx/click_001.wav`](public/sfx/click_001.wav) | 玩家确认动作进入新阶段或结算时的短反馈音。 | Short feedback sound for an accepted action that advances or settles a stage. |
+| [`public/sfx/click_003.wav`](public/sfx/click_003.wav) | 玩家动作经服务确认时的短点击音。 | Brief click for accepted player actions. |
 | [`public/voyage.svg`](public/voyage.svg) | 大厅中骷髅王牌桌的航海插画。 | Maritime illustration for the Skull King lobby card. |
 | [`tests/platform.test.mjs`](tests/platform.test.mjs) | 通过真实平台入口核查目录、游戏接口、数据隔离、恢复和静态资源。 | Checks the mounted APIs, game isolation, persistence and assets through the live platform. |
 

@@ -47,6 +47,12 @@ test('平台目录、带房号的规范链接、浏览器资源与独立牌桌',
    const art=await fetch(f.url(game.art));assert.equal(art.status,200);assert.match(art.headers.get('content-type'),/svg/);
    const etag=art.headers.get('etag');assert.ok(etag);assert.equal((await fetch(f.url(game.art),{headers:{'If-None-Match':etag}})).status,304);
  }
+ for(const clip of ['click_001.wav','click_003.wav']) {
+   const effect=await fetch(f.url('/sfx/'+clip));
+   assert.equal(effect.status,200);assert.equal(effect.headers.get('content-type'),'audio/wav');
+   const bytes=Buffer.from(await effect.arrayBuffer());
+   assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WAVE');
+ }
  for(const path of ['/kingdom.css','/crest.svg']) assert.equal((await fetch(f.url(path),{method:'HEAD'})).status,200);
  for(const path of ['/games/registry.mjs','/server.mjs','/public/lobby.mjs','/data/skull-king.sqlite','/play/missing/','/play/skull-king/src/engine.mjs'])assert.equal((await fetch(f.url(path))).status,404,path);
 });

@@ -79,3 +79,10 @@
 .kingdom-trail .kingdom-haptic[aria-pressed=true]{background:#d6e7d1;border-color:#63836b;color:#214d39;}
 .kingdom-trail .kingdom-haptic:focus-visible{outline:2px solid #a56b2c;outline-offset:2px;}
 @media(max-width:390px){.kingdom-trail{padding-inline:9px;gap:6px}.kingdom-trail .kingdom-haptic{min-height:40px;padding-inline:8px}}
+/* Audio preference is independent of the haptic setting and the room. */
+.kingdom-trail .kingdom-sound{font:inherit;line-height:1.2;margin-left:auto;min-height:36px;white-space:nowrap;padding:4px 9px;background:#f5f3e9;color:#335549;border:1px solid #babfb0;border-radius:4px;cursor:pointer;touch-action:manipulation;}
+.kingdom-trail .kingdom-haptic+.kingdom-sound{margin-left:0;}
+.kingdom-trail .kingdom-sound[aria-pressed=true]{background:#d6e7d1;border-color:#63836b;color:#214d39;}
+.kingdom-trail .kingdom-sound:focus-visible{outline:2px solid #a56b2c;outline-offset:2px;}
+@media(max-width:390px){.kingdom-trail .kingdom-sound{min-height:40px;padding-inline:8px}}
+@media(max-width:330px){.kingdom-trail{flex-wrap:wrap}}

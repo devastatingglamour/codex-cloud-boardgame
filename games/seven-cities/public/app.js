@@ -16,7 +16,25 @@ const haptic=(()=>{
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){enabled=e.newValue==='1';sync()}});
  return settlement=>{if(!enabled||document.hidden||navigator.userActivation?.hasBeenActive===false)return;try{navigator.vibrate(settlement?[20,35,20]:18)}catch{}};
 })();
-function hapticChange(previous,next,source){if(source!=='local'||!previous||!next||previous.code!==next.code||next.version<=previous.version)return;const settled=next.age>previous.age||next.status==='finished'&&previous.status!==next.status;haptic(settled)}
+// Opt-in playback of the two local CC0, non-musical click recordings only.
+const gameSound=(()=>{
+ if(typeof Audio!=='function'||typeof document.createElement!=='function')return ()=>{};
+ const nav=document.querySelector('.kingdom-trail');if(!nav)return ()=>{};
+ let enabled=false,current=null,clips=null;
+ try{if(!new Audio().canPlayType('audio/wav'))return ()=>{};enabled=localStorage.getItem('kingdom.sound.v1')==='1'}catch{return ()=>{}}
+ const key='kingdom.sound.v1',button=document.createElement('button');button.type='button';button.className='kingdom-sound';button.setAttribute('aria-label','游戏音效');button.title='仅在确认有效操作时播放短音效，不播放背景音乐。';
+ const quiet=()=>{try{current?.pause()}catch{}current=null};
+ const sync=()=>{button.setAttribute('aria-pressed',String(enabled));button.textContent='音效：'+(enabled?'开':'关');if(!enabled)quiet()};
+ sync();nav.append(button);
+ button.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(key,enabled?'1':'0')}catch{}sync()});
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){enabled=e.newValue==='1';sync()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
+ return settlement=>{if(!enabled||document.hidden||globalThis.navigator?.userActivation?.hasBeenActive===false)return;try{
+   if(!clips){clips=['/sfx/click_003.wav','/sfx/click_001.wav'].map(src=>{const a=new Audio(src);a.preload='auto';a.volume=.32;return a})}
+   quiet();current=clips[settlement?1:0];current.currentTime=0;const p=current.play();p?.catch(()=>{});
+ }catch{}};
+})();
+function hapticChange(previous,next,source){if(source!=='local'||!previous||!next||previous.code!==next.code||next.version<=previous.version)return;const settled=next.age>previous.age||next.status==='finished'&&previous.status!==next.status;haptic(settled);gameSound(settled)}
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const modes={duel:{title:'双人对决',en:'THE DUEL',tag:'双人 · 轮流取牌',desc:'在两座城邦之间，预判对手的下一步。拆开共享牌阵，争夺军事、科学与文明胜利。',icon:'duel',noun:'对决牌阵',players:'2 人',sub:'逐层揭牌，先机在手'},classic:{title:'多人传牌',en:'THE ASSEMBLY',tag:'3–7 人 · 同时选牌',desc:'和左右邻国交易，在手牌流转中建起城市。三个时代之后，看看谁留下的文明最璀璨。',icon:'users',noun:'我的手牌',players:'3–7 人',sub:'邻国为伴，传牌筑城'}};
 const fm={brown:['原料','wood'],gray:['制品','goods'],blue:['市政','temple'],green:['科研','leaf'],red:['军事','shield'],yellow:['商业','trade'],purple:['行会','guild']};

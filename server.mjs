@@ -12,8 +12,8 @@ const root = dirname(fileURLToPath(import.meta.url));
 const {version} = JSON.parse(readFileSync(new URL('./package.json', import.meta.url),'utf8'));
 const types = {'.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.html':'text/html; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon',
-  '.woff2':'font/woff2','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff':'font/woff'};
-const assets = new Set(['/kingdom.css','/crest.svg',...games.map(g=>g.art)]);
+  '.woff2':'font/woff2','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff':'font/woff', '.wav':'audio/wav'};
+const assets = new Set(['/kingdom.css','/crest.svg','/sfx/click_001.wav','/sfx/click_003.wav',...games.map(g=>g.art)]);
 const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 // The production entry point keeps durable databases. Explicit dev mode uses
 // isolated, in-memory SQLite connections unless the operator supplies KINGDOM_DATA.
